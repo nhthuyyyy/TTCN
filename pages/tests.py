@@ -68,12 +68,28 @@ class ClinicApiTests(TestCase):
             content_type="application/json",
         )
 
-    def test_root_serves_patient_portal_homepage(self):
+    def test_root_redirects_to_patient_portal_homepage(self):
         response = self.client.get("/")
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], "/patient/index.html")
+
+        response = self.client.get(response["Location"])
         self.assertEqual(response.status_code, 200)
         content = b"".join(response.streaming_content).decode("utf-8")
         self.assertIn("Đặt Lịch Khám Bệnh Dễ Dàng", content)
-        self.assertNotIn("Demo Navigation", content)
+        self.assertIn('href="booking.html"', content)
+        self.assertEqual(self.client.get("/index.html").status_code, 404)
+        login_response = self.client.get("/login.html")
+        login_content = b"".join(login_response.streaming_content).decode("utf-8")
+        self.assertIn('href="/"', login_content)
+        for path in (
+            "/patient/booking.html",
+            "/patient/appointments.html",
+            "/patient/doctor-search.html",
+            "/patient/medical-records.html",
+            "/css/medical-theme.css",
+        ):
+            self.assertEqual(self.client.get(path).status_code, 200, path)
 
     def test_public_catalog_and_slots(self):
         response = self.client.get("/api/specialties/")

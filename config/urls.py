@@ -16,12 +16,13 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path, re_path
+from django.views.generic import RedirectView
 
 from pages.views import public_file
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('pages.api_urls')),
-    path('', public_file, {'path': 'patient/index.html'}, name='home'),
+    path('', RedirectView.as_view(url='/patient/index.html'), name='home'),
     re_path(r'^(?P<path>.*)$', public_file, name='public-file'),
 ]

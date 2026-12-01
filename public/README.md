@@ -9,6 +9,7 @@
    - 3 Feature cards
    - Navigation bar + Bottom navigation
    - CTA buttons: Đặt Lịch / Tìm Bác Sĩ
+   - Đường dẫn gốc `/` chuyển tới trang này
 
 2. **PP-01: Appointment Booking Wizard** (`patient/booking.html`)
    - Wizard 3 bước với Progress indicator
