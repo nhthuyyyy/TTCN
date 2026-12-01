@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tìm kiếm bác sĩ và xem lịch khám">
+  <title>Tìm Kiếm Bác Sĩ | Patient Portal</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <!-- FullCalendar CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+  <!-- Custom Medical Theme -->
+  <link href="../css/medical-theme.css" rel="stylesheet">
+  
+  <style>
+    body {
+      padding-bottom: 70px;
+      background-color: #f8f9fa;
+    }
+    
+    .search-header {
+      background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+      color: white;
+      padding: 2rem 0;
+      margin-bottom: 1.5rem;
+    }
+    
+    .search-box {
+      background: white;
+      border-radius: 2rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .filter-chip {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      margin: 0.25rem;
+      background: white;
+      border: 2px solid #dee2e6;
+      border-radius: 1.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .filter-chip:hover {
+      border-color: var(--bs-primary);
+      background: rgba(13, 110, 253, 0.1);
+    }
+    
+    .filter-chip.active {
+      background: var(--bs-primary);
+      color: white;
+      border-color: var(--bs-primary);
+    }
+    
+    .doctor-card {
+      border: none;
+      border-radius: 1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: all 0.3s;
+      cursor: pointer;
+      margin-bottom: 1rem;
+    }
+    
+    .doctor-card:hover {
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      transform: translateY(-4px);
+    }
+    
+    .doctor-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #f8f9fa;
+    }
+    
+    .rating-stars {
+      color: #ffc107;
+      font-size: 0.9rem;
+    }
+    
+    .badge-specialty {
+      background-color: rgba(13, 110, 253, 0.1);
+      color: var(--bs-primary);
+      padding: 0.35rem 0.75rem;
+      border-radius: 0.5rem;
+      font-weight: 500;
+    }
+    
+    .availability-badge {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      padding: 0.5rem 1rem;
+      border-radius: 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    
+    .calendar-modal .modal-dialog {
+      max-width: 900px;
+    }
+    
+    .doctor-info-header {
+      background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 0.5rem 0.5rem 0 0;
+    }
+    
+    #calendar {
+      margin-top: 1rem;
+      padding: 1rem;
+    }
+    
+    .fc-event {
+      cursor: pointer;
+      border-radius: 0.25rem;
+    }
+    
+    .slot-info-panel {
+      background: #f8f9fa;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #6c757d;
+    }
+    
+    .empty-state i {
+      font-size: 4rem;
+      opacity: 0.3;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip Navigation -->
+  <a href="#main-content" class="skip-nav">Bỏ qua điều hướng</a>
+
+  <!-- Search Header -->
+  <header class="search-header">
+    <div class="container">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <a href="index.html" class="text-white text-decoration-none">
+          <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+        <h1 class="h4 mb-0">Tìm Bác Sĩ</h1>
+        <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#filterModal" aria-label="Bộ lọc">
+          <i class="bi bi-funnel"></i>
+        </button>
+      </div>
+      
+      <!-- Search Box -->
+      <div class="search-box">
+        <div class="input-group input-group-lg">
+          <span class="input-group-text bg-white border-0">
+            <i class="bi bi-search text-muted"></i>
+          </span>
+          <input type="text" class="form-control border-0" 
+                 id="search-input" 
+                 placeholder="Tìm theo tên bác sĩ, chuyên khoa..."
+                 aria-label="Tìm kiếm bác sĩ">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" class="container">
+    <!-- Quick Filters -->
+    <div class="mb-4">
+      <div class="d-flex flex-wrap align-items-center">
+        <span class="text-muted me-2 small">Chuyên khoa:</span>
+        <button class="filter-chip active" data-filter="all">
+          <i class="bi bi-grid"></i> Tất cả
+        </button>
+        <button class="filter-chip" data-filter="cardiology">
+          <i class="bi bi-heart-pulse"></i> Tim mạch
+        </button>
+        <button class="filter-chip" data-filter="dentistry">
+          <i class="bi bi-teeth"></i> Nha khoa
+        </button>
+        <button class="filter-chip" data-filter="orthopedics">
+          <i class="bi bi-bandaid"></i> Chấn thương
+        </button>
+        <button class="filter-chip" data-filter="pediatrics">
+          <i class="bi bi-emoji-smile"></i> Nhi khoa
+        </button>
+      </div>
+    </div>
+
+    <!-- Results Count -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0">
+        <span id="results-count">12</span> bác sĩ
+      </h5>
+      <div class="btn-group btn-group-sm" role="group" aria-label="Sắp xếp">
+        <button class="btn btn-outline-secondary active" data-sort="rating">
+          <i class="bi bi-star"></i> Đánh giá
+        </button>
+        <button class="btn btn-outline-secondary" data-sort="availability">
+          <i class="bi bi-calendar-check"></i> Có lịch
+        </button>
+      </div>
+    </div>
+
+    <!-- Doctor List -->
+    <div id="doctor-list" role="list">
+      <!-- Doctor Card 1 -->
+      <div class="card doctor-card" role="listitem" data-doctor-id="1" data-specialty="cardiology">
+        <div class="card-body p-4 position-relative">
+          <span class="availability-badge bg-success text-white">
+            <i class="bi bi-check-circle"></i> Còn slot
+          </span>
+          
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <img src="https://i.pravatar.cc/100?img=12" alt="BS. Nguyễn Văn A" class="doctor-avatar">
+            </div>
+            <div class="col">
+              <h5 class="mb-2">BS. Nguyễn Văn A</h5>
+              <span class="badge-specialty mb-2">
+                <i class="bi bi-heart-pulse"></i> Tim mạch
+              </span>
+              
+              <div class="rating-stars mb-2">
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-half"></i>
+                <span class="text-muted small ms-1">4.5 (128 đánh giá)</span>
+              </div>
+              
+              <p class="text-muted small mb-2">
+                <i class="bi bi-briefcase"></i> 15 năm kinh nghiệm
+                <span class="mx-2">•</span>
+                <i class="bi bi-award"></i> Bác sĩ ưu tú
+              </p>
+              
+              <p class="text-success small mb-0">
+                <i class="bi bi-calendar-check"></i> 
+                Còn <strong>15 slot</strong> tuần này
+              </p>
+            </div>
+            <div class="col-auto">
+              <button class="btn btn-primary" 
+                      data-bs-toggle="modal" 
+                      data-bs-target="#calendarModal"
+                      data-doctor-id="1"
+                      data-doctor-name="BS. Nguyễn Văn A"
+                      aria-label="Xem lịch bác sĩ Nguyễn Văn A">
+                <i class="bi bi-calendar3"></i> Xem lịch
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doctor Card 2 -->
+      <div class="card doctor-card" role="listitem" data-doctor-id="2" data-specialty="cardiology">
+        <div class="card-body p-4 position-relative">
+          <span class="availability-badge bg-success text-white">
+            <i class="bi bi-check-circle"></i> Còn slot
+          </span>
+          
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <img src="https://i.pravatar.cc/100?img=47" alt="BS. Trần Thị B" class="doctor-avatar">
+            </div>
+            <div class="col">
+              <h5 class="mb-2">BS. Trần Thị B</h5>
+              <span class="badge-specialty mb-2">
+                <i class="bi bi-heart-pulse"></i> Tim mạch
+              </span>
+              
+              <div class="rating-stars mb-2">
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <span class="text-muted small ms-1">5.0 (89 đánh giá)</span>
+              </div>
+              
+              <p class="text-muted small mb-2">
+                <i class="bi bi-briefcase"></i> 12 năm kinh nghiệm
+                <span class="mx-2">•</span>
+                <i class="bi bi-mortarboard"></i> Thạc sĩ Y khoa
+              </p>
+              
+              <p class="text-success small mb-0">
+                <i class="bi bi-calendar-check"></i> 
+                Còn <strong>8 slot</strong> tuần này
+              </p>
+            </div>
+            <div class="col-auto">
+              <button class="btn btn-primary" 
+                      data-bs-toggle="modal" 
+                      data-bs-target="#calendarModal"
+                      data-doctor-id="2"
+                      data-doctor-name="BS. Trần Thị B"
+                      aria-label="Xem lịch bác sĩ Trần Thị B">
+                <i class="bi bi-calendar3"></i> Xem lịch
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doctor Card 3 -->
+      <div class="card doctor-card" role="listitem" data-doctor-id="3" data-specialty="dentistry">
+        <div class="card-body p-4 position-relative">
+          <span class="availability-badge bg-warning text-dark">
+            <i class="bi bi-clock"></i> Ít slot
+          </span>
+          
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <img src="https://i.pravatar.cc/100?img=33" alt="BS. Lê Văn C" class="doctor-avatar">
+            </div>
+            <div class="col">
+              <h5 class="mb-2">BS. Lê Văn C</h5>
+              <span class="badge-specialty mb-2">
+                <i class="bi bi-teeth"></i> Nha khoa
+              </span>
+              
+              <div class="rating-stars mb-2">
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star"></i>
+                <span class="text-muted small ms-1">4.2 (64 đánh giá)</span>
+              </div>
+              
+              <p class="text-muted small mb-2">
+                <i class="bi bi-briefcase"></i> 8 năm kinh nghiệm
+                <span class="mx-2">•</span>
+                <i class="bi bi-patch-check"></i> Chứng chỉ quốc tế
+              </p>
+              
+              <p class="text-warning small mb-0">
+                <i class="bi bi-calendar-check"></i> 
+                Còn <strong>3 slot</strong> tuần này
+              </p>
+            </div>
+            <div class="col-auto">
+              <button class="btn btn-primary" 
+                      data-bs-toggle="modal" 
+                      data-bs-target="#calendarModal"
+                      data-doctor-id="3"
+                      data-doctor-name="BS. Lê Văn C"
+                      aria-label="Xem lịch bác sĩ Lê Văn C">
+                <i class="bi bi-calendar3"></i> Xem lịch
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State (Hidden by default) -->
+    <div id="empty-state" class="empty-state d-none">
+      <i class="bi bi-search"></i>
+      <h5>Không tìm thấy bác sĩ</h5>
+      <p class="text-muted">Vui lòng thử tìm kiếm với từ khóa khác</p>
+    </div>
+  </main>
+
+  <!-- Calendar Modal -->
+  <div class="modal fade calendar-modal" id="calendarModal" tabindex="-1" aria-labelledby="calendarModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="doctor-info-header">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="mb-1" id="modal-doctor-name">BS. Nguyễn Văn A</h5>
+              <p class="mb-0 small opacity-75">
+                <i class="bi bi-heart-pulse"></i> Tim mạch
+              </p>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+          </div>
+        </div>
+        
+        <div class="modal-body">
+          <div class="alert alert-info" role="alert">
+            <i class="bi bi-info-circle"></i>
+            Chọn khung giờ màu <span class="badge bg-success">Xanh</span> để đặt lịch
+          </div>
+          
+          <!-- Calendar Container -->
+          <div id="calendar"></div>
+          
+          <!-- Selected Slot Info -->
+          <div id="slot-info" class="slot-info-panel d-none">
+            <h6 class="mb-3">
+              <i class="bi bi-calendar-check-fill text-success"></i>
+              Khung giờ đã chọn
+            </h6>
+            <div class="row">
+              <div class="col-md-8">
+                <p class="mb-1">
+                  <strong>Ngày giờ:</strong> <span id="selected-datetime">-</span>
+                </p>
+                <p class="mb-0">
+                  <strong>Bác sĩ:</strong> <span id="selected-doctor">-</span>
+                </p>
+              </div>
+              <div class="col-md-4 text-end">
+                <button class="btn btn-success" id="confirm-slot-btn">
+                  <i class="bi bi-check-circle"></i> Xác nhận đặt
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Modal -->
+  <div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="filterModalLabel">
+            <i class="bi bi-funnel"></i> Bộ Lọc Tìm Kiếm
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body">
+          <!-- Filter form content -->
+          <div class="mb-3">
+            <label for="filter-specialty" class="form-label">Chuyên khoa</label>
+            <select class="form-select" id="filter-specialty">
+              <option value="all">Tất cả</option>
+              <option value="cardiology">Tim mạch</option>
+              <option value="dentistry">Nha khoa</option>
+              <option value="orthopedics">Chấn thương chỉnh hình</option>
+              <option value="pediatrics">Nhi khoa</option>
+            </select>
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label">Đánh giá tối thiểu</label>
+            <div class="btn-group w-100" role="group">
+              <input type="radio" class="btn-check" name="rating-filter" id="rating-all" value="0" checked>
+              <label class="btn btn-outline-secondary" for="rating-all">Tất cả</label>
+              
+              <input type="radio" class="btn-check" name="rating-filter" id="rating-3" value="3">
+              <label class="btn btn-outline-secondary" for="rating-3">3★+</label>
+              
+              <input type="radio" class="btn-check" name="rating-filter" id="rating-4" value="4">
+              <label class="btn btn-outline-secondary" for="rating-4">4★+</label>
+              
+              <input type="radio" class="btn-check" name="rating-filter" id="rating-5" value="5">
+              <label class="btn btn-outline-secondary" for="rating-5">5★</label>
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="available-only" checked>
+              <label class="form-check-label" for="available-only">
+                Chỉ hiển thị bác sĩ còn lịch
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+          <button type="button" class="btn btn-primary" id="apply-filters-btn">Áp dụng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav d-md-none">
+    <div class="nav-item">
+      <a href="index.html" class="nav-link">
+        <i class="bi bi-house-door"></i>
+        <span>Trang chủ</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="doctor-search.html" class="nav-link active" aria-current="page">
+        <i class="bi bi-search"></i>
+        <span>Tìm bác sĩ</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="medical-records.html" class="nav-link">
+        <i class="bi bi-file-medical"></i>
+        <span>Bệnh án</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="profile.html" class="nav-link">
+        <i class="bi bi-person-circle"></i>
+        <span>Tài khoản</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales/vi.global.min.js"></script>
+  <script src="/js/api-client.js"></script>
+  
+  <script>
+    let calendar = null;
+    let selectedDoctorId = null;
+    let selectedSlotData = null;
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadDoctors();
+      initSearch();
+      initFilters();
+      initCalendarModal();
+    });
+
+    async function loadDoctors() {
+      const doctorList = document.getElementById('doctor-list');
+      try {
+        const response = await clinicApi.get('/api/doctors/');
+        doctorList.replaceChildren();
+        response.results.forEach((doctor) => {
+          const card = document.createElement('article');
+          card.className = 'card doctor-card mb-3';
+          card.dataset.doctorId = doctor.id;
+          card.dataset.specialty = doctor.specialty_slug;
+          card.setAttribute('role', 'listitem');
+          card.innerHTML = `
+            <div class="card-body p-4 position-relative">
+              <span class="availability-badge bg-success text-white">
+                <i class="bi bi-calendar-check"></i> Xem lịch
+              </span>
+              <div class="row align-items-center">
+                <div class="col-auto">
+                  <div class="doctor-avatar bg-light rounded-circle d-flex align-items-center justify-content-center"
+                       aria-hidden="true"><i class="bi bi-person-badge fs-2 text-primary"></i></div>
+                </div>
+                <div class="col">
+                  <h5 class="mb-2"></h5>
+                  <span class="badge-specialty mb-2"></span>
+                  <div class="rating-stars mb-2">
+                    <i class="bi bi-star-fill"></i><span class="text-muted small ms-1"></span>
+                  </div>
+                  <p class="text-muted small mb-0"></p>
+                </div>
+                <div class="col-auto">
+                  <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+                          data-bs-target="#calendarModal" aria-label="Xem lịch bác sĩ">
+                    <i class="bi bi-calendar3"></i> Xem lịch
+                  </button>
+                </div>
+              </div>
+            </div>`;
+          card.querySelector('h5').textContent = doctor.name;
+          card.querySelector('.badge-specialty').textContent = doctor.specialty;
+          card.querySelector('.rating-stars span').textContent =
+            doctor.rating + ' (' + doctor.review_count + ' đánh giá)';
+          card.querySelector('.text-muted.small.mb-0').textContent =
+            doctor.years_experience + ' năm kinh nghiệm';
+          const calendarButton = card.querySelector('[data-bs-target="#calendarModal"]');
+          calendarButton.dataset.doctorId = doctor.id;
+          calendarButton.dataset.doctorName = doctor.name;
+          calendarButton.setAttribute('aria-label', 'Xem lịch bác sĩ ' + doctor.name);
+          doctorList.appendChild(card);
+        });
+        updateResultsCount(response.results.length);
+        toggleEmptyState(response.results.length === 0);
+      } catch (error) {
+        doctorList.replaceChildren();
+        toggleEmptyState(true);
+        alert(error.message);
+      }
+    }
+
+    // Search functionality
+    function initSearch() {
+      const searchInput = document.getElementById('search-input');
+      searchInput.addEventListener('input', (e) => {
+        const searchTerm = e.target.value.toLowerCase();
+        const doctorCards = document.querySelectorAll('.doctor-card');
+        let visibleCount = 0;
+        
+        doctorCards.forEach(card => {
+          const doctorName = card.querySelector('h5').textContent.toLowerCase();
+          const specialty = card.querySelector('.badge-specialty').textContent.toLowerCase();
+          
+          if (doctorName.includes(searchTerm) || specialty.includes(searchTerm)) {
+            card.classList.remove('d-none');
+            visibleCount++;
+          } else {
+            card.classList.add('d-none');
+          }
+        });
+        
+        updateResultsCount(visibleCount);
+        toggleEmptyState(visibleCount === 0);
+      });
+    }
+
+    // Filter chips
+    function initFilters() {
+      const filterChips = document.querySelectorAll('.filter-chip');
+      filterChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          // Update active state
+          filterChips.forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          
+          const filterValue = chip.dataset.filter;
+          let visibleCount = 0;
+          const doctorCards = document.querySelectorAll('.doctor-card');
+          
+          doctorCards.forEach(card => {
+            if (filterValue === 'all' || card.dataset.specialty === filterValue) {
+              card.classList.remove('d-none');
+              visibleCount++;
+            } else {
+              card.classList.add('d-none');
+            }
+          });
+          
+          updateResultsCount(visibleCount);
+          toggleEmptyState(visibleCount === 0);
+        });
+      });
+    }
+
+    // Calendar Modal
+    function initCalendarModal() {
+      const calendarModal = document.getElementById('calendarModal');
+      
+      calendarModal.addEventListener('show.bs.modal', (event) => {
+        const button = event.relatedTarget;
+        selectedDoctorId = button.dataset.doctorId;
+        const doctorName = button.dataset.doctorName;
+        
+        // Update modal header
+        document.getElementById('modal-doctor-name').textContent = doctorName;
+        
+        // Initialize/Update calendar
+        initFullCalendar(selectedDoctorId);
+      });
+      
+      calendarModal.addEventListener('hidden.bs.modal', () => {
+        // Reset selection
+        selectedSlotData = null;
+        document.getElementById('slot-info').classList.add('d-none');
+      });
+    }
+
+    // FullCalendar initialization
+    function initFullCalendar(doctorId) {
+      const calendarEl = document.getElementById('calendar');
+      
+      // Destroy existing calendar
+      if (calendar) {
+        calendar.destroy();
+      }
+      
+      // Create new calendar
+      calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'timeGridWeek',
+        locale: 'vi',
+        headerToolbar: {
+          left: 'prev,next today',
+          center: 'title',
+          right: 'timeGridWeek,timeGridDay'
+        },
+        slotMinTime: '08:00:00',
+        slotMaxTime: '18:00:00',
+        allDaySlot: false,
+        slotDuration: '00:30:00',
+        height: 'auto',
+        expandRows: true,
+        
+        // Touch support
+        navLinks: true,
+        editable: false,
+        selectable: false,
+        
+        events: async function(info, successCallback, failureCallback) {
+          try {
+            const endDateValue = new Date(info.endStr.slice(0, 10) + 'T00:00:00Z');
+            endDateValue.setUTCDate(endDateValue.getUTCDate() - 1);
+            const endDate = endDateValue.toISOString().slice(0, 10);
+            const query = new URLSearchParams({
+              start_date: info.startStr.slice(0, 10),
+              end_date: endDate
+            });
+            const response = await clinicApi.get(
+              '/api/doctors/' + doctorId + '/slots/?' + query.toString()
+            );
+            successCallback(response.results);
+          } catch (error) {
+            failureCallback(error);
+            alert(error.message);
+          }
+        },
+        
+        // Event click
+        eventClick: function(info) {
+          handleSlotClick(info);
+        },
+        
+        // Event styling
+        eventDidMount: function(info) {
+          // Add pointer cursor
+          info.el.style.cursor = 'pointer';
+        }
+      });
+      
+      calendar.render();
+    }
+
+    // Handle slot click
+    function handleSlotClick(info) {
+      if (!info.event.extendedProps.available) {
+        alert('Khung giờ này đã được đặt. Vui lòng chọn khung giờ khác.');
+        return;
+      }
+      
+      // Store selection
+      selectedSlotData = {
+        datetime: info.event.start,
+        doctorId: selectedDoctorId,
+        doctorName: document.getElementById('modal-doctor-name').textContent
+      };
+      
+      // Update UI
+      document.getElementById('selected-datetime').textContent = formatDateTime(info.event.start);
+      document.getElementById('selected-doctor').textContent = selectedSlotData.doctorName;
+      document.getElementById('slot-info').classList.remove('d-none');
+      
+      // Highlight selected event
+      document.querySelectorAll('.fc-event').forEach(el => {
+        el.style.opacity = '0.6';
+      });
+      info.el.style.opacity = '1';
+      info.el.style.boxShadow = '0 0 0 3px #0d6efd';
+    }
+
+    // Confirm slot booking
+    document.getElementById('confirm-slot-btn')?.addEventListener('click', () => {
+      if (selectedSlotData) {
+        // Redirect to booking page with pre-filled data
+        const params = new URLSearchParams({
+          doctor_id: selectedSlotData.doctorId,
+          datetime: selectedSlotData.datetime.toISOString()
+        });
+        window.location.href = `booking.html?${params.toString()}`;
+      }
+    });
+
+    // Utility functions
+    function updateResultsCount(count) {
+      document.getElementById('results-count').textContent = count;
+    }
+
+    function toggleEmptyState(show) {
+      const emptyState = document.getElementById('empty-state');
+      const doctorList = document.getElementById('doctor-list');
+      
+      if (show) {
+        doctorList.classList.add('d-none');
+        emptyState.classList.remove('d-none');
+      } else {
+        doctorList.classList.remove('d-none');
+        emptyState.classList.add('d-none');
+      }
+    }
+
+    function formatDateTime(date) {
+      return new Date(date).toLocaleString('vi-VN', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    // Sort functionality
+    document.querySelectorAll('[data-sort]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Update active state
+        document.querySelectorAll('[data-sort]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        const sortBy = btn.dataset.sort;
+        console.log('Sort by:', sortBy);
+        // Implement sorting logic here
+      });
+    });
+  </script>
+</body>
+</html>

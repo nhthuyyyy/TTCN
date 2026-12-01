@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tra cứu kết quả khám bệnh bằng xác thực số điện thoại">
+  <title>Tra Cứu Kết Quả | Patient Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <link href="../css/medical-theme.css" rel="stylesheet">
+  <style>
+    body {
+      min-height: 100vh;
+      padding-bottom: 5rem;
+      background: #f8f9fa;
+    }
+    .page-header {
+      background: linear-gradient(135deg, #198754 0%, #157347 100%);
+      color: #fff;
+      padding: 1.5rem 0;
+    }
+    .access-card,
+    .record-card {
+      border: 0;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+    .access-card {
+      max-width: 34rem;
+      margin: 2rem auto;
+    }
+    .access-card .form-control,
+    .access-card .btn {
+      min-height: 46px;
+    }
+    .record-card details summary {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .record-section {
+      border-top: 1px solid #e9ecef;
+      padding-top: 1rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Bỏ qua điều hướng</a>
+
+  <header class="page-header">
+    <div class="container d-flex justify-content-between align-items-center gap-3">
+      <a href="index.html" class="text-white text-decoration-none">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Trang chủ
+      </a>
+      <h1 class="h4 mb-0">
+        <i class="bi bi-file-medical" aria-hidden="true"></i> Tra cứu kết quả
+      </h1>
+      <a href="appointments.html" class="text-white">Lịch hẹn</a>
+    </div>
+  </header>
+
+  <main id="main-content" class="container py-4">
+    <div id="feedback" class="alert d-none" role="status" aria-live="polite"></div>
+
+    <section id="access-card" class="card access-card">
+      <div class="card-body p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div class="display-5 text-success" aria-hidden="true">
+            <i class="bi bi-shield-lock"></i>
+          </div>
+          <h2 class="h4 mt-2">Xác thực số điện thoại</h2>
+          <p class="text-muted mb-0">
+            Nhập số điện thoại đã dùng khi khám để yêu cầu mã xác thực trước khi xem bệnh án.
+          </p>
+        </div>
+
+        <form id="phone-form">
+          <div class="mb-3">
+            <label for="patient-phone" class="form-label">Số điện thoại</label>
+            <input
+              id="patient-phone"
+              name="phone"
+              class="form-control"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              maxlength="20"
+              placeholder="0912345678"
+              required
+            >
+          </div>
+          <button id="send-otp" class="btn btn-success w-100" type="submit">
+            <i class="bi bi-chat-dots" aria-hidden="true"></i> Gửi mã xác thực
+          </button>
+        </form>
+
+        <form id="otp-form" class="d-none mt-4">
+          <div class="mb-3">
+            <label for="otp-code" class="form-label">Mã xác thực 6 chữ số</label>
+            <input
+              id="otp-code"
+              name="code"
+              class="form-control text-center fs-4 letter-spacing"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              aria-describedby="otp-help"
+              required
+            >
+            <div id="otp-help" class="form-text">
+              Mã có hiệu lực 5 phút. Ở chế độ phát triển, mã sẽ xuất hiện trong terminal Django; hiện chưa có SMS thật.
+            </div>
+          </div>
+          <button id="verify-otp" class="btn btn-success w-100" type="submit">
+            Xác thực và xem kết quả
+          </button>
+          <button id="resend-otp" class="btn btn-link w-100 mt-2" type="button">
+            Gửi lại mã
+          </button>
+          <button id="change-phone" class="btn btn-outline-secondary w-100 mt-1" type="button">
+            Đổi số điện thoại
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <section id="results-view" class="d-none" aria-labelledby="results-heading">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+          <h2 id="results-heading" class="h3 mb-1">Lịch sử khám bệnh</h2>
+          <p id="records-summary" class="text-muted mb-0"></p>
+        </div>
+        <button id="end-session" class="btn btn-outline-secondary" type="button">
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Kết thúc phiên tra cứu
+        </button>
+      </div>
+      <div id="records-list" class="d-grid gap-3"></div>
+      <div id="records-empty" class="card d-none">
+        <div class="card-body text-center py-5">
+          <i class="bi bi-folder2-open display-5 text-secondary" aria-hidden="true"></i>
+          <h3 class="h5 mt-3">Chưa có kết quả khám</h3>
+          <p class="text-muted mb-0">Số điện thoại này chưa có bệnh án hoàn tất trong hệ thống.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mobile-bottom-nav d-md-none">
+    <div class="nav-item">
+      <a href="index.html" class="nav-link">
+        <i class="bi bi-house-door" aria-hidden="true"></i>
+        <span>Trang chủ</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="booking.html" class="nav-link">
+        <i class="bi bi-calendar-plus" aria-hidden="true"></i>
+        <span>Đặt lịch</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="medical-records.html" class="nav-link active" aria-current="page">
+        <i class="bi bi-file-medical" aria-hidden="true"></i>
+        <span>Kết quả</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="appointments.html" class="nav-link">
+        <i class="bi bi-calendar-check" aria-hidden="true"></i>
+        <span>Lịch hẹn</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="/js/api-client.js"></script>
+  <script src="/js/medical-records.js"></script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ Thống Quản Lý Phòng Khám - Demo Navigation</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <link href="css/medical-theme.css" rel="stylesheet">
+  
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 3rem 0;
+    }
+    
+    .demo-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .demo-card {
+      background: white;
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      margin-bottom: 2rem;
+    }
+    
+    .screen-link {
+      display: block;
+      padding: 1rem;
+      background: #f8f9fa;
+      border-radius: 0.5rem;
+      margin-bottom: 0.5rem;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.2s;
+      border-left: 4px solid transparent;
+    }
+    
+    .screen-link:hover {
+      background: #e9ecef;
+      border-left-color: var(--bs-primary);
+      transform: translateX(8px);
+    }
+    
+    .badge-completed {
+      background: linear-gradient(135deg, #198754 0%, #157347 100%);
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-container">
+    <div class="text-center text-white mb-4">
+      <h1 class="display-4 mb-3">
+        <i class="bi bi-hospital"></i>
+        Hệ Thống Quản Lý Phòng Khám
+      </h1>
+      <p class="lead">Demo Navigation - Tất Cả Màn Hình Frontend</p>
+      <div class="d-inline-flex gap-2">
+        <span class="badge badge-completed fs-6">✅ 12/12 Screens Completed</span>
+        <a href="login.html" class="badge bg-light text-primary fs-6 text-decoration-none" target="_blank">
+          <i class="bi bi-box-arrow-in-right"></i> Đăng nhập nhân viên
+        </a>
+      </div>
+    </div>
+
+    <!-- Patient Portal -->
+    <div class="demo-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">
+          <i class="bi bi-phone text-primary"></i>
+          Patient Portal (Mobile-First)
+        </h3>
+        <span class="badge bg-success">5/5 Completed</span>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-6">
+          <a href="patient/index.html" class="screen-link" target="_blank">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>Homepage</strong>
+                <p class="mb-0 small text-muted">Hero, features, navigation</p>
+              </div>
+              <i class="bi bi-box-arrow-up-right"></i>
+            </div>
+          </a>
+        </div>
+        
+        <div class="col-md-6">
+          <a href="patient/booking.html" class="screen-link" target="_blank">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>PP-01: Booking Wizard</strong>
+                <p class="mb-0 small text-muted">3 steps, FullCalendar, QR code</p>
+              </div>
+              <i class="bi bi-box-arrow-up-right"></i>
+            </div>
+          </a>
+        </div>
+        
+        <div class="col-md-6">
+          <a href="patient/doctor-search.html" class="screen-link" target="_blank">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>PP-02: Doctor Search</strong>
+                <p class="mb-0 small text-muted">Search, filters, calendar modal</p>
+              </div>
+              <i class="bi bi-box-arrow-up-right"></i>
+            </div>
+          </a>
+        </div>
+        
+        <div class="col-md-6">
+          <a href="patient/medical-records.html" class="screen-link" target="_blank">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>PP-03: Medical Records</strong>
+                <p class="mb-0 small text-muted">History, detail modal, PDF export</p>
+              </div>
+              <i class="bi bi-box-arrow-up-right"></i>
+            </div>
+          </a>
+        </div>
+        
+        <div class="col-md-6">
+          <a href="patient/qr-code.html" class="screen-link" target="_blank">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>PP-04: QR Code Display</strong>
+                <p class="mb-0 small text-muted">QR generation, save, iCal</p>
+              </div>
+              <i class="bi bi-box-arrow-up-right"></i>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Receptionist Dashboard -->
+    <div class="demo-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">
+          <i class="bi bi-laptop text-info"></i>
+          Receptionist Dashboard (Desktop)
+        </h3>
+        <span class="badge bg-success">4/4 Completed</span>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-6">
+          <a href="receptionist/qr-scanner.html" class="screen-link" target="_blank">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>RD-01: QR Scanner</strong>
+                <p class="mb-0 small text-muted">Live camera, jsQR, check-in</p>
+              </div>
+              <i class="bi bi-box-arrow-up-right"></i>
+            </div>
+          </a>
+        </div>
+        
+        <div class="col-md-6">
+          <a href="receptionist/queue-management.html" class="screen-link" target="_blank">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>RD-02: Priority Queue</strong>
+                <p class="mb-0 small text-muted">3 columns, auto-update, badges</p>
+              </div>
+              <i class="bi bi-box-arrow-up-right"></i>
+            </div>
+          </a>
+        </div>
+        
+        <div class="col-md-6">
+          <a href="receptionist/analytics.html" class="screen-link" target="_blank">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>RD-03: Analytics</strong>
+                <p class="mb-0 small text-muted">Chart.js, metrics, M/M/1 model</p>
+              </div>
+              <i class="bi bi-box-arrow-up-right"></i>
+            </div>
+          </a>
+        </div>
+        
+        <div class="col-md-6">
+          <a href="receptionist/calendar.html" class="screen-link" target="_blank">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>RD-04: Calendar</strong>
+                <p class="mb-0 small text-muted">Drag-drop, create/edit modal</p>
+              </div>
+              <i class="bi bi-box-arrow-up-right"></i>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Doctor Workspace -->
+    <div class="demo-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">
+          <i class="bi bi-pc-display text-success"></i>
+          Doctor Workspace (Desktop)
+        </h3>
+        <span class="badge bg-success">3/3 Completed</span>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-6">
+          <a href="doctor/workspace.html" class="screen-link" target="_blank">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>DW: Complete Workspace</strong>
+                <p class="mb-0 small text-muted">Queue sidebar, diagnosis, history timeline</p>
+              </div>
+              <i class="bi bi-box-arrow-up-right"></i>
+            </div>
+          </a>
+        </div>
+      </div>
+      
+      <div class="alert alert-info mt-3 mb-0">
+        <i class="bi bi-info-circle"></i>
+        <strong>Lưu ý:</strong> Doctor Workspace tích hợp 3 màn hình trong 1:
+        <ul class="mb-0 mt-2">
+          <li>DW-01: Patient Queue Sidebar (Right panel)</li>
+          <li>DW-02: Diagnosis & Prescription Form (Main content)</li>
+          <li>DW-03: Medical History Timeline (Navigation)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center text-white mt-5">
+      <p class="mb-2">
+        <strong>Sinh viên:</strong> Nguyễn Nhật Huy • <strong>MSSV:</strong> DH52300697
+      </p>
+      <p class="small opacity-75">
+        Đề tài: Xây dựng hệ thống quản lý đặt lịch khám bệnh và bệnh án điện tử<br>
+        tích hợp điều phối tải phòng khám
+      </p>
+      <a href="README.md" class="btn btn-light btn-sm" target="_blank">
+        <i class="bi bi-file-text"></i> Xem Documentation
+      </a>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

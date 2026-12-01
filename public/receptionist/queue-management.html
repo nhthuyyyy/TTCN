@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Priority Queue Management | Receptionist Dashboard</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <link href="../css/medical-theme.css" rel="stylesheet">
+  
+  <style>
+    body { background-color: #f8f9fa; }
+    
+    .sidebar-nav {
+      position: fixed;
+      top: 0; left: 0;
+      height: 100vh; width: 250px;
+      background: white;
+      border-right: 1px solid #dee2e6;
+      overflow-y: auto;
+      z-index: 1030;
+    }
+    
+    .main-content {
+      margin-left: 250px;
+      padding: 2rem;
+    }
+    
+    .queue-column {
+      background: white;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      min-height: 600px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    .queue-header {
+      padding: 1rem;
+      border-radius: 0.75rem;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .patient-queue-card {
+      background: #f8f9fa;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      transition: all 0.2s;
+      cursor: move;
+    }
+    
+    .patient-queue-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      transform: translateY(-2px);
+    }
+    
+    .wait-time {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    
+    .auto-update-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #198754;
+      display: inline-block;
+      animation: blink 2s infinite;
+    }
+    
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <nav class="sidebar-nav">
+    <div class="p-4">
+      <h5 class="mb-0">
+        <i class="bi bi-hospital text-primary"></i>
+        Lễ Tân Dashboard
+      </h5>
+    </div>
+    
+    <div class="nav flex-column nav-pills px-3">
+      <a class="nav-link" href="qr-scanner.html">
+        <i class="bi bi-qr-code-scan"></i> QR Scanner
+      </a>
+      <a class="nav-link active" href="queue-management.html">
+        <i class="bi bi-people"></i> Hàng Đợi
+        <span class="badge bg-danger ms-auto">12</span>
+      </a>
+      <a class="nav-link" href="analytics.html">
+        <i class="bi bi-graph-up"></i> Phân Tích
+      </a>
+      <a class="nav-link" href="calendar.html">
+        <i class="bi bi-calendar3"></i> Lịch Khám
+      </a>
+      <hr>
+      <a class="nav-link" href="../login.html">
+        <i class="bi bi-box-arrow-left"></i> Đăng Xuất
+      </a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2>
+          <i class="bi bi-people text-primary"></i>
+          Quản Lý Hàng Đợi
+        </h2>
+        <p class="text-muted mb-0">
+          <span class="auto-update-indicator"></span>
+          Cập nhật tự động mỗi 10 giây
+        </p>
+      </div>
+      <div>
+        <select class="form-select" id="doctor-filter">
+          <option value="all">Tất cả bác sĩ</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <!-- Priority Queue (Ưu Tiên) -->
+      <div class="col-lg-4">
+        <div class="queue-column">
+          <div class="queue-header bg-danger bg-opacity-10">
+            <div>
+              <h5 class="mb-0 text-danger">
+                <i class="bi bi-heart-fill"></i>
+                Ưu Tiên
+              </h5>
+              <small class="text-muted">Phụ nữ mang thai, Người già ≥65, Trẻ em &lt;6</small>
+            </div>
+            <span class="badge bg-danger">3</span>
+          </div>
+          
+          <div id="priority-queue">
+            <div class="patient-queue-card border-start border-danger border-4">
+              <div class="d-flex justify-content-between mb-2">
+                <strong>Bé Nguyễn C</strong>
+                <span class="badge badge-emergency">Trẻ em (4 tuổi)</span>
+              </div>
+              <p class="small text-muted mb-2">
+                <i class="bi bi-person-badge"></i> BS. Nguyễn Văn A
+                <span class="mx-2">•</span>
+                4 tuổi • Nữ
+              </p>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="wait-time text-danger">
+                  <i class="bi bi-clock"></i> 5 phút
+                </span>
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-sm btn-success" title="Gọi bệnh nhân">
+                    <i class="bi bi-telephone"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-secondary" title="Tùy chọn">
+                    <i class="bi bi-three-dots"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="patient-queue-card border-start border-danger border-4">
+              <div class="d-flex justify-content-between mb-2">
+                <strong>Ông Lê Văn D</strong>
+                <span class="badge badge-emergency">Người cao tuổi (72)</span>
+              </div>
+              <p class="small text-muted mb-2">
+                <i class="bi bi-person-badge"></i> BS. Trần Thị B
+                <span class="mx-2">•</span>
+                72 tuổi • Nam
+              </p>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="wait-time text-danger">
+                  <i class="bi bi-clock"></i> 8 phút
+                </span>
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-sm btn-success">
+                    <i class="bi bi-telephone"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-three-dots"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="patient-queue-card border-start border-danger border-4">
+              <div class="d-flex justify-content-between mb-2">
+                <strong>Trần Thị B</strong>
+                <span class="badge badge-emergency">Phụ nữ mang thai</span>
+              </div>
+              <p class="small text-muted mb-2">
+                <i class="bi bi-person-badge"></i> BS. Lê Văn C
+                <span class="mx-2">•</span>
+                28 tuổi • Nữ
+              </p>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="wait-time text-danger">
+                  <i class="bi bi-clock"></i> 12 phút
+                </span>
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-sm btn-success">
+                    <i class="bi bi-telephone"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-three-dots"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- On-Time Queue -->
+      <div class="col-lg-4">
+        <div class="queue-column">
+          <div class="queue-header bg-success bg-opacity-10">
+            <div>
+              <h5 class="mb-0 text-success">
+                <i class="bi bi-check-circle-fill"></i>
+                Đúng Giờ
+              </h5>
+            </div>
+            <span class="badge bg-success">5</span>
+          </div>
+          
+          <div id="ontime-queue">
+            <div class="patient-queue-card border-start border-success border-4">
+              <div class="d-flex justify-content-between mb-2">
+                <strong>Trần Thị B</strong>
+                <span class="badge badge-on-time">Đúng giờ</span>
+              </div>
+              <p class="small text-muted mb-2">
+                <i class="bi bi-person-badge"></i> BS. Trần Thị B
+                <span class="mx-2">•</span>
+                42 tuổi
+              </p>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="wait-time text-success">
+                  <i class="bi bi-clock"></i> 12 phút
+                </span>
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-sm btn-success">
+                    <i class="bi bi-telephone"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-three-dots"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Late Queue -->
+      <div class="col-lg-4">
+        <div class="queue-column">
+          <div class="queue-header bg-warning bg-opacity-10">
+            <div>
+              <h5 class="mb-0 text-warning">
+                <i class="bi bi-clock-fill"></i>
+                Trễ Giờ
+              </h5>
+            </div>
+            <span class="badge bg-warning text-dark">4</span>
+          </div>
+          
+          <div id="late-queue">
+            <div class="patient-queue-card border-start border-warning border-4">
+              <div class="d-flex justify-content-between mb-2">
+                <strong>Lê Văn C</strong>
+                <span class="badge badge-late">Trễ 20 phút</span>
+              </div>
+              <p class="small text-muted mb-2">
+                <i class="bi bi-person-badge"></i> BS. Lê Văn C
+                <span class="mx-2">•</span>
+                28 tuổi
+              </p>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="wait-time text-warning">
+                  <i class="bi bi-clock"></i> 35 phút
+                </span>
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-sm btn-success">
+                    <i class="bi bi-telephone"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-three-dots"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api-client.js"></script>
+  <script src="/js/staff-auth.js"></script>
+  <script>
+    const queues = {
+      emergency: document.getElementById('priority-queue'),
+      on_time: document.getElementById('ontime-queue'),
+      late: document.getElementById('late-queue')
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('doctor-filter').addEventListener('change', loadQueue);
+      document.querySelector('.main-content').addEventListener('click', handleQueueAction);
+      clinicStaffAuth.requireRole('receptionist', () => {
+        loadDoctors();
+        loadQueue();
+        setInterval(loadQueue, 10000);
+      });
+    });
+
+    async function loadDoctors() {
+      try {
+        const response = await clinicApi.get('/api/doctors/');
+        const select = document.getElementById('doctor-filter');
+        select.replaceChildren(select.options[0]);
+        response.results.forEach((doctor) => {
+          const option = document.createElement('option');
+          option.value = doctor.id;
+          option.textContent = doctor.name;
+          select.appendChild(option);
+        });
+      } catch (error) {
+        showQueueError(error.message);
+      }
+    }
+
+    async function loadQueue() {
+      const doctorId = document.getElementById('doctor-filter').value;
+      const query = doctorId === 'all' ? '' : '?doctor_id=' + encodeURIComponent(doctorId);
+      try {
+        const response = await clinicApi.get('/api/queue/' + query);
+        renderQueue(response.results);
+      } catch (error) {
+        if (error.message.includes('Cần đăng nhập')) {
+          window.location.href = '../login.html';
+          return;
+        }
+        showQueueError(error.message);
+      }
+    }
+
+    function renderQueue(items) {
+      Object.values(queues).forEach((container) => container.replaceChildren());
+      const counts = { emergency: 0, on_time: 0, late: 0 };
+      items.forEach((item) => {
+        const group = item.priority === 'emergency'
+          ? 'emergency'
+          : item.priority === 'late' ? 'late' : 'on_time';
+        counts[group] += 1;
+        queues[group].appendChild(createQueueCard(item));
+      });
+      document.querySelectorAll('.queue-column .queue-header .badge').forEach((badge, index) => {
+        badge.textContent = [counts.emergency, counts.on_time, counts.late][index];
+      });
+      const navCount = document.querySelector('.sidebar-nav .badge');
+      if (navCount) navCount.textContent = items.length;
+    }
+
+    function createQueueCard(item) {
+      const colors = {
+        emergency: ['danger', 'Ưu tiên'],
+        on_time: ['success', 'Đúng giờ'],
+        early: ['success', 'Đến sớm'],
+        late: ['warning', 'Trễ giờ']
+      };
+      const [color, label] = colors[item.priority] || colors.on_time;
+      const card = document.createElement('article');
+      card.className = 'patient-queue-card border-start border-' + color + ' border-4';
+      card.dataset.appointmentId = item.id;
+      const header = document.createElement('div');
+      header.className = 'd-flex justify-content-between mb-2';
+      const name = document.createElement('strong');
+      name.textContent = item.patient.name;
+      const badge = document.createElement('span');
+      badge.className = 'badge bg-' + color + (color === 'warning' ? ' text-dark' : '');
+      badge.textContent = label;
+      header.append(name, badge);
+      const detail = document.createElement('p');
+      detail.className = 'small text-muted mb-2';
+      detail.textContent = item.doctor.name + ' · ' +
+        (item.patient.age === null ? 'Chưa rõ tuổi' : item.patient.age + ' tuổi') +
+        (item.patient.gender ? ' · ' + item.patient.gender : '');
+      const controls = document.createElement('div');
+      controls.className = 'd-flex justify-content-between align-items-center';
+      const wait = document.createElement('span');
+      wait.className = 'wait-time text-' + color;
+      wait.textContent = 'Chờ ' + item.wait_minutes + ' phút';
+      const actions = document.createElement('div');
+      actions.className = 'btn-group btn-group-sm';
+      const call = document.createElement('button');
+      call.type = 'button';
+      call.className = 'btn btn-sm btn-success';
+      call.dataset.action = 'call';
+      call.setAttribute('aria-label', 'Gọi ' + item.patient.name);
+      call.innerHTML = '<i class="bi bi-telephone"></i>';
+      const adjust = document.createElement('button');
+      adjust.type = 'button';
+      adjust.className = 'btn btn-sm btn-outline-secondary';
+      adjust.dataset.action = 'priority';
+      adjust.setAttribute('aria-label', 'Điều chỉnh ưu tiên');
+      adjust.innerHTML = '<i class="bi bi-three-dots"></i>';
+      actions.append(call, adjust);
+      controls.append(wait, actions);
+      card.append(header, detail, controls);
+      return card;
+    }
+
+    async function handleQueueAction(event) {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      const card = button.closest('[data-appointment-id]');
+      if (!card) return;
+      const appointmentId = card.dataset.appointmentId;
+      try {
+        if (button.dataset.action === 'call') {
+          if (!confirm('Gọi bệnh nhân vào phòng khám?')) return;
+          await clinicApi.post('/api/queue/' + appointmentId + '/call/', {});
+        } else {
+          const choices = { '1': 'emergency', '2': 'on_time', '3': 'late' };
+          const choice = prompt('Chọn mức ưu tiên: 1 = Ưu tiên, 2 = Đúng giờ, 3 = Trễ giờ');
+          if (!choices[choice]) return;
+          const reason = prompt('Nhập lý do điều chỉnh (tối thiểu 5 ký tự):');
+          if (!reason || reason.trim().length < 5) {
+            showQueueError('Lý do điều chỉnh phải có ít nhất 5 ký tự.');
+            return;
+          }
+          await clinicApi.post('/api/queue/' + appointmentId + '/priority/', {
+            priority: choices[choice],
+            reason: reason.trim()
+          });
+        }
+        await loadQueue();
+      } catch (error) {
+        showQueueError(error.message);
+      }
+    }
+
+    function showQueueError(message) {
+      let alert = document.getElementById('queue-error');
+      if (!alert) {
+        alert = document.createElement('div');
+        alert.id = 'queue-error';
+        alert.className = 'alert alert-danger';
+        alert.setAttribute('role', 'alert');
+        document.querySelector('.main-content').prepend(alert);
+      }
+      alert.textContent = message;
+    }
+  </script>
+</body>
+</html>

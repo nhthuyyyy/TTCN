@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Workspace</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <link href="../css/medical-theme.css" rel="stylesheet">
+  
+  <style>
+    body { background-color: #f8f9fa; }
+    .main-content { margin-left: 250px; padding: 2rem; padding-right: 320px; }
+    
+    /* Patient Queue Sidebar (Right) */
+    .queue-sidebar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 300px;
+      height: 100vh;
+      background: white;
+      border-left: 1px solid #dee2e6;
+      overflow-y: auto;
+      z-index: 1020;
+      padding: 1.5rem;
+    }
+    
+    .queue-patient-card {
+      background: #f8f9fa;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-left: 4px solid transparent;
+    }
+    
+    .queue-patient-card:hover {
+      background: #e9ecef;
+      border-left-color: var(--bs-primary);
+    }
+    
+    .queue-patient-card.active {
+      background: rgba(13, 110, 253, 0.1);
+      border-left-color: var(--bs-primary);
+    }
+    
+    .patient-avatar-small {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+    }
+    
+    .diagnosis-section {
+      background: white;
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      margin-bottom: 1.5rem;
+    }
+    
+    .medication-row {
+      background: #f8f9fa;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      border-left: 4px solid var(--bs-primary);
+    }
+    
+    .history-timeline {
+      position: relative;
+      padding-left: 2rem;
+    }
+    
+    .history-timeline::before {
+      content: '';
+      position: absolute;
+      left: 0.5rem;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #dee2e6;
+    }
+    
+    .timeline-item {
+      position: relative;
+      margin-bottom: 1.5rem;
+      padding-left: 1rem;
+    }
+    
+    .timeline-marker {
+      position: absolute;
+      left: -1.4rem;
+      width: 1rem;
+      height: 1rem;
+      border-radius: 50%;
+      background: var(--bs-primary);
+      border: 3px solid white;
+      box-shadow: 0 0 0 2px #dee2e6;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar Navigation -->
+  <nav class="sidebar-nav">
+    <div class="p-4">
+      <h5 class="mb-0"><i class="bi bi-hospital text-primary"></i> Doctor Workspace</h5>
+      <p class="text-muted small mb-0" id="doctor-display-name">Đang tải tài khoản...</p>
+    </div>
+    
+    <div class="nav flex-column nav-pills px-3">
+      <a class="nav-link active" href="#diagnosis" data-section="diagnosis">
+        <i class="bi bi-clipboard2-pulse"></i> Chẩn Đoán
+      </a>
+      <a class="nav-link" href="#history" data-section="history">
+        <i class="bi bi-clock-history"></i> Lịch Sử Khám
+      </a>
+      <hr>
+      <a class="nav-link" href="../login.html">
+        <i class="bi bi-box-arrow-left"></i> Đăng Xuất
+      </a>
+    </div>
+  </nav>
+
+  <!-- Patient Queue Sidebar (Right) -->
+  <aside class="queue-sidebar">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="mb-0"><i class="bi bi-people"></i> Hàng Đợi</h6>
+      <span class="badge bg-danger">5</span>
+    </div>
+    
+    <div id="queue-list" aria-live="polite">
+      <p class="small text-muted">Đang tải hàng đợi...</p>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Diagnosis Section -->
+    <div id="diagnosis-section">
+      <div class="alert alert-info mb-4">
+        <i class="bi bi-person-check"></i>
+        <strong>Bệnh nhân hiện tại:</strong>
+        <span id="current-patient">Chọn bệnh nhân từ hàng đợi.</span>
+      </div>
+
+      <!-- Diagnosis Form -->
+      <div class="diagnosis-section">
+        <h5 class="mb-3"><i class="bi bi-clipboard-pulse"></i> Chẩn Đoán Bệnh</h5>
+        
+        <div class="mb-3">
+          <label class="form-label">Triệu chứng</label>
+          <textarea class="form-control" id="symptoms-input" rows="2" placeholder="Mô tả triệu chứng..."></textarea>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Chẩn đoán</label>
+            <input type="text" class="form-control" id="diagnosis-input" placeholder="Nhập chẩn đoán...">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Mã ICD-10</label>
+            <input type="text" class="form-control" id="icd10-input" placeholder="Ví dụ: I10">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Ghi chú lâm sàng</label>
+          <textarea class="form-control" id="clinical-notes-input" rows="3" placeholder="Ghi chú thêm..."></textarea>
+        </div>
+      </div>
+
+      <!-- Prescription -->
+      <div class="diagnosis-section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0"><i class="bi bi-capsule"></i> Đơn Thuốc</h5>
+          <button class="btn btn-sm btn-outline-primary" id="add-medication-btn">
+            <i class="bi bi-plus-circle"></i> Thêm Thuốc
+          </button>
+        </div>
+
+        <div id="medications-list">
+          <div class="medication-row">
+            <div class="row align-items-end">
+              <div class="col-md-3 mb-2">
+                <label class="form-label small">Tên thuốc</label>
+                <input type="text" class="form-control" data-field="name" placeholder="Tên thuốc">
+              </div>
+              <div class="col-md-2 mb-2">
+                <label class="form-label small">Liều lượng</label>
+                <input type="text" class="form-control" data-field="dosage" placeholder="Liều lượng">
+              </div>
+              <div class="col-md-2 mb-2">
+                <label class="form-label small">Tần suất</label>
+                <input type="text" class="form-control" data-field="frequency" placeholder="Tần suất">
+              </div>
+              <div class="col-md-2 mb-2">
+                <label class="form-label small">Thời gian</label>
+                <input type="text" class="form-control" data-field="duration" placeholder="Thời gian">
+              </div>
+              <div class="col-md-2 mb-2">
+                <label class="form-label small">Cách dùng</label>
+                <input type="text" class="form-control" data-field="instructions" placeholder="Cách dùng">
+              </div>
+              <div class="col-md-1 mb-2">
+                <button class="btn btn-sm btn-outline-danger w-100">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="text-end">
+        <button type="button" class="btn btn-outline-secondary me-2" id="preview-record-btn">
+          <i class="bi bi-eye"></i> Xem Trước
+        </button>
+        <button class="btn btn-success" id="save-record-btn">
+          <i class="bi bi-check-circle"></i> Hoàn Tất & Lưu
+        </button>
+      </div>
+    </div>
+
+    <!-- Preview Modal -->
+    <div class="modal fade" id="previewModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title"><i class="bi bi-eye"></i> Xem Trước Bệnh Án</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body" id="preview-modal-body"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- History Section (Hidden by default) -->
+    <div id="history-section" style="display: none;">
+      <h4 class="mb-4"><i class="bi bi-clock-history"></i> Lịch Sử Khám Bệnh</h4>
+
+      <div class="diagnosis-section">
+        <div class="history-timeline" id="history-timeline"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api-client.js"></script>
+  <script src="/js/staff-auth.js"></script>
+  
+  <script>
+    let currentAppointmentId = null;
+
+    // Section navigation
+    document.querySelectorAll('[data-section]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const section = e.currentTarget.dataset.section;
+        
+        // Update active nav
+        document.querySelectorAll('[data-section]').forEach(l => l.classList.remove('active'));
+        e.currentTarget.classList.add('active');
+        
+        // Show/hide sections
+        document.getElementById('diagnosis-section').style.display = section === 'diagnosis' ? 'block' : 'none';
+        document.getElementById('history-section').style.display = section === 'history' ? 'block' : 'none';
+      });
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const user = await clinicApi.get('/api/auth/me/');
+        if (user.role !== 'doctor') {
+          window.location.href = '../login.html';
+          return;
+        }
+        document.getElementById('doctor-display-name').textContent = user.display_name;
+        document.getElementById('queue-list').addEventListener('click', handleQueueClick);
+        document.getElementById('save-record-btn').addEventListener('click', saveRecord);
+        document.getElementById('preview-record-btn').addEventListener('click', previewRecord);
+        await loadQueue();
+        await loadHistory();
+        setInterval(loadQueue, 10000);
+      } catch (error) {
+        window.location.href = '../login.html';
+      }
+    });
+
+    async function loadQueue() {
+      try {
+        const response = await clinicApi.get('/api/queue/');
+        const container = document.getElementById('queue-list');
+        container.replaceChildren();
+        const count = document.querySelector('.queue-sidebar .badge');
+        count.textContent = response.results.length;
+        if (response.results.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'small text-muted';
+          empty.textContent = 'Hiện không có bệnh nhân đang chờ.';
+          container.appendChild(empty);
+          return;
+        }
+        response.results.forEach((item) => {
+          const card = document.createElement('article');
+          card.className = 'queue-patient-card';
+          card.dataset.appointmentId = item.id;
+          const name = document.createElement('strong');
+          name.className = 'd-block';
+          name.textContent = item.patient.name;
+          const details = document.createElement('small');
+          details.className = 'text-muted';
+          details.textContent = [
+            item.patient.age === null ? '' : item.patient.age + ' tuổi',
+            item.patient.gender
+          ].filter(Boolean).join(' · ');
+          const priority = document.createElement('span');
+          priority.className = 'badge small ' +
+            (item.priority === 'emergency' ? 'badge-priority' :
+              item.priority === 'late' ? 'badge-late' : 'badge-on-time');
+          priority.textContent = item.priority === 'emergency' ? 'Ưu tiên' :
+            item.priority === 'late' ? 'Trễ giờ' :
+              item.priority === 'early' ? 'Đến sớm' : 'Đúng giờ';
+          const summary = document.createElement('div');
+          summary.className = 'd-flex justify-content-between align-items-start mb-2';
+          summary.append(name, priority);
+          const wait = document.createElement('p');
+          wait.className = 'small text-muted mb-2';
+          wait.textContent = 'Chờ ' + item.wait_minutes + ' phút';
+          const call = document.createElement('button');
+          call.type = 'button';
+          call.className = 'btn btn-sm btn-success w-100';
+          call.dataset.action = 'call';
+          call.innerHTML = '<i class="bi bi-telephone"></i> Gọi bệnh nhân';
+          card.append(summary, details, wait, call);
+          container.appendChild(card);
+        });
+      } catch (error) {
+        showDoctorError(error.message);
+      }
+    }
+
+    async function handleQueueClick(event) {
+      const button = event.target.closest('button[data-action="call"]');
+      if (!button) return;
+      const card = button.closest('[data-appointment-id]');
+      if (!card || !confirm('Gọi bệnh nhân vào phòng khám?')) return;
+      button.disabled = true;
+      try {
+        const response = await clinicApi.post(
+          '/api/queue/' + card.dataset.appointmentId + '/call/',
+          {}
+        );
+        currentAppointmentId = response.appointment.id;
+        document.getElementById('current-patient').textContent =
+          response.appointment.patient.name + ' · ' + response.appointment.reason;
+        await loadQueue();
+      } catch (error) {
+        button.disabled = false;
+        showDoctorError(error.message);
+      }
+    }
+
+    async function saveRecord() {
+      if (!currentAppointmentId) {
+        showDoctorError('Hãy gọi một bệnh nhân từ hàng đợi trước khi lưu bệnh án.');
+        return;
+      }
+      const button = document.getElementById('save-record-btn');
+      button.disabled = true;
+      const prescriptions = Array.from(
+        document.querySelectorAll('.medication-row')
+      ).map((row) => {
+        const value = (field) =>
+          row.querySelector('[data-field="' + field + '"]').value.trim();
+        return {
+          name: value('name'),
+          dosage: value('dosage'),
+          frequency: value('frequency'),
+          duration: value('duration'),
+          instructions: value('instructions')
+        };
+      }).filter((item) => item.name);
+      try {
+        await clinicApi.post('/api/medical-records/finalize/', {
+          appointment_id: currentAppointmentId,
+          symptoms: document.getElementById('symptoms-input').value.trim(),
+          diagnosis: document.getElementById('diagnosis-input').value.trim(),
+          icd10_code: document.getElementById('icd10-input').value.trim(),
+          clinical_notes: document.getElementById('clinical-notes-input').value.trim(),
+          prescriptions
+        });
+        currentAppointmentId = null;
+        document.getElementById('current-patient').textContent =
+          'Chọn bệnh nhân từ hàng đợi.';
+        document.getElementById('symptoms-input').value = '';
+        document.getElementById('diagnosis-input').value = '';
+        document.getElementById('icd10-input').value = '';
+        document.getElementById('clinical-notes-input').value = '';
+        const medicationRows = document.querySelectorAll('.medication-row');
+        medicationRows.forEach((row, index) => {
+          if (index > 0) row.remove();
+          else row.querySelectorAll('input').forEach((input) => { input.value = ''; });
+        });
+        await loadHistory();
+        showDoctorError('Đã lưu bệnh án và hoàn tất lượt khám.', 'success');
+      } catch (error) {
+        showDoctorError(error.message);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function loadHistory() {
+      try {
+        const response = await clinicApi.get('/api/medical-records/');
+        const container = document.getElementById('history-timeline');
+        container.replaceChildren();
+        response.results.forEach((record) => {
+          const item = document.createElement('article');
+          item.className = 'timeline-item';
+          const card = document.createElement('div');
+          card.className = 'card';
+          const body = document.createElement('div');
+          body.className = 'card-body';
+          const date = document.createElement('h6');
+          date.textContent = new Date(record.date + 'T' + record.time)
+            .toLocaleString('vi-VN');
+          const diagnosis = document.createElement('p');
+          diagnosis.textContent = 'Chẩn đoán: ' + record.diagnosis;
+          const code = document.createElement('p');
+          code.className = 'small text-muted mb-0';
+          code.textContent = 'ICD-10: ' + (record.icd10 || 'Chưa có');
+          body.append(date, diagnosis, code);
+          card.appendChild(body);
+          item.appendChild(card);
+          container.appendChild(item);
+        });
+      } catch (error) {
+        showDoctorError(error.message);
+      }
+    }
+
+    function showDoctorError(message, type) {
+      let alert = document.getElementById('doctor-alert');
+      if (!alert) {
+        alert = document.createElement('div');
+        alert.id = 'doctor-alert';
+        alert.setAttribute('role', 'status');
+        document.querySelector('.main-content').prepend(alert);
+      }
+      alert.className = 'alert alert-' + (type || 'danger');
+      alert.textContent = message;
+    }
+
+    function previewRecord() {
+      const body = document.getElementById('preview-modal-body');
+      body.replaceChildren();
+      const rows = [
+        ['Bệnh nhân', document.getElementById('current-patient').textContent],
+        ['Triệu chứng', document.getElementById('symptoms-input').value.trim() || 'Chưa nhập'],
+        ['Chẩn đoán', document.getElementById('diagnosis-input').value.trim() || 'Chưa nhập'],
+        ['Mã ICD-10', document.getElementById('icd10-input').value.trim() || 'Chưa có'],
+        ['Ghi chú', document.getElementById('clinical-notes-input').value.trim() || 'Không có']
+      ];
+      rows.forEach(([label, value]) => {
+        const p = document.createElement('p');
+        p.className = 'mb-2';
+        const strong = document.createElement('strong');
+        strong.textContent = label + ': ';
+        p.append(strong, document.createTextNode(value));
+        body.appendChild(p);
+      });
+      const meds = Array.from(document.querySelectorAll('.medication-row')).map((row) => ({
+        name: row.querySelector('[data-field="name"]').value.trim(),
+        dosage: row.querySelector('[data-field="dosage"]').value.trim(),
+        frequency: row.querySelector('[data-field="frequency"]').value.trim(),
+        duration: row.querySelector('[data-field="duration"]').value.trim(),
+        instructions: row.querySelector('[data-field="instructions"]').value.trim()
+      })).filter((m) => m.name);
+      const medHeading = document.createElement('h6');
+      medHeading.className = 'mt-3';
+      medHeading.textContent = 'Đơn thuốc (' + meds.length + '):';
+      body.appendChild(medHeading);
+      if (meds.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'text-muted mb-0';
+        empty.textContent = 'Chưa kê thuốc.';
+        body.appendChild(empty);
+      } else {
+        const list = document.createElement('ul');
+        list.className = 'mb-0';
+        meds.forEach((m) => {
+          const li = document.createElement('li');
+          li.textContent = [m.name, m.dosage, m.frequency, m.duration, m.instructions]
+            .filter(Boolean)
+            .join(' · ');
+          list.appendChild(li);
+        });
+        body.appendChild(list);
+      }
+      new bootstrap.Modal(document.getElementById('previewModal')).show();
+    }
+
+    // Add medication
+    document.getElementById('add-medication-btn').addEventListener('click', () => {
+      addMedicationRow();
+    });
+
+    function addMedicationRow() {
+      const template = document.querySelector('.medication-row').cloneNode(true);
+      template.querySelectorAll('input').forEach((input) => {
+        input.value = '';
+      });
+      document.getElementById('medications-list').appendChild(template);
+    }
+
+    // Remove medication
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('.btn-outline-danger')) {
+        if (confirm('Xóa thuốc này?')) {
+          const row = e.target.closest('.medication-row');
+          if (row && document.querySelectorAll('.medication-row').length > 1) row.remove();
+          else if (row) row.querySelectorAll('input').forEach((input) => { input.value = ''; });
+        }
+      }
+    });
+  </script>
+</body>
+</html>

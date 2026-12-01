@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analytics Dashboard | Receptionist</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <link href="../css/medical-theme.css" rel="stylesheet">
+  
+  <style>
+    body { background-color: #f8f9fa; }
+    .main-content { margin-left: 250px; padding: 2rem; }
+    .metric-card {
+      border: none;
+      border-radius: 1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: transform 0.3s;
+    }
+    .metric-card:hover { transform: translateY(-4px); }
+    .metric-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+    }
+    .chart-container {
+      background: white;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+  </style>
+</head>
+<body>
+  <nav class="sidebar-nav">
+    <div class="p-4"><h5 class="mb-0"><i class="bi bi-hospital text-primary"></i> Lễ Tân Dashboard</h5></div>
+    <div class="nav flex-column nav-pills px-3">
+      <a class="nav-link" href="qr-scanner.html"><i class="bi bi-qr-code-scan"></i> QR Scanner</a>
+      <a class="nav-link" href="queue-management.html"><i class="bi bi-people"></i> Hàng Đợi</a>
+      <a class="nav-link active" href="analytics.html"><i class="bi bi-graph-up"></i> Phân Tích</a>
+      <a class="nav-link" href="calendar.html"><i class="bi bi-calendar3"></i> Lịch Khám</a>
+      <hr>
+      <a class="nav-link" href="../login.html"><i class="bi bi-box-arrow-left"></i> Đăng Xuất</a>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2><i class="bi bi-graph-up text-primary"></i> Phân Tích Mật Độ Bệnh Nhân</h2>
+        <p class="text-muted mb-0">Thống kê và phân tích tải phòng khám</p>
+      </div>
+      <div class="d-flex gap-2">
+        <div class="btn-group" role="group">
+          <input type="radio" class="btn-check" name="view" id="view-day" checked>
+          <label class="btn btn-outline-primary" for="view-day">Ngày</label>
+          <input type="radio" class="btn-check" name="view" id="view-week">
+          <label class="btn btn-outline-primary" for="view-week">Tuần</label>
+          <input type="radio" class="btn-check" name="view" id="view-month">
+          <label class="btn btn-outline-primary" for="view-month">Tháng</label>
+        </div>
+        <input type="date" class="form-control" id="date-picker" style="width: auto;">
+      </div>
+    </div>
+
+    <!-- Metrics Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="card metric-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="metric-icon bg-primary bg-opacity-10 text-primary">
+                <i class="bi bi-calendar-check"></i>
+              </div>
+              <span class="badge bg-primary" id="metric-range-badge">Ngày</span>
+            </div>
+            <h3 class="mb-1" id="metric-total-visits">-</h3>
+            <p class="text-muted mb-0 small">Tổng Lượt Khám</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-md-3">
+        <div class="card metric-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="metric-icon bg-warning bg-opacity-10 text-warning">
+                <i class="bi bi-clock"></i>
+              </div>
+              <span class="badge bg-secondary">Thực tế</span>
+            </div>
+            <h3 class="mb-1" id="metric-avg-wait">-</h3>
+            <p class="text-muted mb-0 small">Thời Gian Chờ TB</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-md-3">
+        <div class="card metric-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="metric-icon bg-success bg-opacity-10 text-success">
+                <i class="bi bi-speedometer2"></i>
+              </div>
+              <span class="badge bg-success">TB khám</span>
+            </div>
+            <h3 class="mb-1" id="metric-avg-consult">-</h3>
+            <p class="text-muted mb-0 small">Thời Gian Khám TB</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-md-3">
+        <div class="card metric-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="metric-icon bg-info bg-opacity-10 text-info">
+                <i class="bi bi-person-check"></i>
+              </div>
+              <span class="badge bg-info text-dark" id="metric-utilization-badge">-</span>
+            </div>
+            <h3 class="mb-1" id="metric-utilization">-</h3>
+            <p class="text-muted mb-0 small">Tỷ Lệ Sử Dụng BS</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Patient Density Chart -->
+    <div class="chart-container mb-4">
+      <h5 class="mb-3">Mật Độ Bệnh Nhân Theo Khung Giờ</h5>
+      <canvas id="densityChart" height="80"></canvas>
+    </div>
+
+    <!-- M/M/1 Queue Metrics -->
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="chart-container">
+          <h5 class="mb-3">Biểu Đồ So Sánh Theo Bác Sĩ</h5>
+          <canvas id="doctorChart" height="100"></canvas>
+        </div>
+      </div>
+      
+      <div class="col-lg-4">
+        <div class="chart-container">
+          <h5 class="mb-3"><i class="bi bi-calculator"></i> Mô Hình Hàng Đợi M/M/1</h5>
+          <table class="table table-sm">
+            <tbody>
+              <tr>
+                <td class="text-muted">Tỷ lệ đến (λ)</td>
+                <td class="text-end"><strong id="mm1-lambda">0</strong> BN/giờ</td>
+              </tr>
+              <tr>
+                <td class="text-muted">Tỷ lệ phục vụ (μ)</td>
+                <td class="text-end"><strong id="mm1-mu">0</strong> BN/giờ</td>
+              </tr>
+              <tr>
+                <td class="text-muted">Độ sử dụng (ρ)</td>
+                <td class="text-end"><strong id="mm1-rho">0</strong></td>
+              </tr>
+              <tr>
+                <td class="text-muted">Chiều dài hàng đợi TB (L)</td>
+                <td class="text-end"><strong id="mm1-length">0</strong> BN</td>
+              </tr>
+              <tr>
+                <td class="text-muted">Thời gian chờ TB (W)</td>
+                <td class="text-end"><strong id="mm1-wait">0</strong> phút</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="alert alert-warning mt-3 d-none" id="mm1-alert" role="alert">
+            <i class="bi bi-exclamation-triangle"></i>
+            <strong>Cảnh báo:</strong> Độ sử dụng cao (&ge;80%). Nên thêm bác sĩ vào khung giờ cao điểm.
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="/js/api-client.js"></script>
+  <script src="/js/staff-auth.js"></script>
+  
+  <script>
+    const datePicker = document.getElementById('date-picker');
+    datePicker.valueAsDate = new Date();
+    const viewMap = { 'view-day': 'day', 'view-week': 'week', 'view-month': 'month' };
+    const viewLabels = { day: 'Ngày', week: 'Tuần', month: 'Tháng' };
+    const doctorPalette = ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1'];
+
+    const densityChart = new Chart(document.getElementById('densityChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: [],
+        datasets: [{
+          label: 'Số lượng bệnh nhân',
+          data: [],
+          backgroundColor: (ctx) => (ctx.parsed && ctx.parsed.y > 5 ? 'rgba(255, 193, 7, 0.7)' : 'rgba(13, 110, 253, 0.7)'),
+          borderColor: (ctx) => (ctx.parsed && ctx.parsed.y > 5 ? '#ffc107' : '#0d6efd'),
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: (ctx) => ctx.parsed.y + ' bệnh nhân' } }
+        },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+      }
+    });
+
+    const doctorChart = new Chart(document.getElementById('doctorChart').getContext('2d'), {
+      type: 'line',
+      data: { labels: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'], datasets: [] },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: { legend: { position: 'top' } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+      }
+    });
+
+    function showAnalyticsError(message) {
+      let alert = document.getElementById('analytics-error');
+      if (!alert) {
+        alert = document.createElement('div');
+        alert.id = 'analytics-error';
+        alert.className = 'alert alert-danger';
+        alert.setAttribute('role', 'alert');
+        document.querySelector('.main-content').prepend(alert);
+      }
+      alert.textContent = message;
+    }
+
+    async function loadAnalytics() {
+      const checked = document.querySelector('input[name="view"]:checked');
+      const view = viewMap[checked ? checked.id : 'view-day'] || 'day';
+      const date = datePicker.value;
+      const query = new URLSearchParams({ view });
+      if (date) query.set('date', date);
+      try {
+        const data = await clinicApi.get('/api/analytics/?' + query.toString());
+        const oldAlert = document.getElementById('analytics-error');
+        if (oldAlert) oldAlert.remove();
+
+        document.getElementById('metric-range-badge').textContent = viewLabels[data.view] || 'Ngày';
+        document.getElementById('metric-total-visits').textContent = data.summary.total_visits;
+        document.getElementById('metric-avg-wait').textContent = data.summary.avg_wait_minutes + ' phút';
+        document.getElementById('metric-avg-consult').textContent = data.summary.avg_consultation_minutes + ' phút';
+        document.getElementById('metric-utilization').textContent = data.summary.utilization_pct + '%';
+        document.getElementById('metric-utilization-badge').textContent = data.summary.utilization_pct + '%';
+
+        densityChart.data.labels = data.hourly_density.labels;
+        densityChart.data.datasets[0].data = data.hourly_density.counts;
+        densityChart.update();
+
+        doctorChart.data.labels = data.doctor_comparison.labels;
+        doctorChart.data.datasets = data.doctor_comparison.datasets.map((item, idx) => ({
+          label: item.label,
+          data: item.counts,
+          borderColor: doctorPalette[idx % doctorPalette.length],
+          backgroundColor: 'rgba(13, 110, 253, 0.08)',
+          tension: 0.35
+        }));
+        doctorChart.update();
+
+        document.getElementById('mm1-lambda').textContent = data.mm1.arrival_rate;
+        document.getElementById('mm1-mu').textContent = data.mm1.service_rate;
+        document.getElementById('mm1-rho').textContent = data.mm1.rho;
+        document.getElementById('mm1-length').textContent =
+          data.mm1.queue_length === null ? 'Quá tải' : data.mm1.queue_length;
+        document.getElementById('mm1-wait').textContent =
+          data.mm1.wait_minutes === null ? 'Quá tải' : data.mm1.wait_minutes;
+        document.getElementById('mm1-alert').classList.toggle('d-none', !data.mm1.high_utilization);
+      } catch (error) {
+        if (error.status === 401 || error.status === 403) {
+          window.location.href = '../login.html';
+          return;
+        }
+        showAnalyticsError(error.message);
+      }
+    }
+
+    document.querySelectorAll('input[name="view"]').forEach((radio) => {
+      radio.addEventListener('change', loadAnalytics);
+    });
+    datePicker.addEventListener('change', loadAnalytics);
+    document.addEventListener('DOMContentLoaded', () => {
+      clinicStaffAuth.requireRole('receptionist', loadAnalytics);
+    });
+  </script>
+</body>
+</html>

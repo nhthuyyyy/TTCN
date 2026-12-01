@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Scanner Check-In | Receptionist Dashboard</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <link href="../css/medical-theme.css" rel="stylesheet">
+  
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+    
+    .sidebar-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: 250px;
+      background: white;
+      border-right: 1px solid #dee2e6;
+      overflow-y: auto;
+      z-index: 1030;
+    }
+    
+    .main-content {
+      margin-left: 250px;
+      padding: 2rem;
+    }
+    
+    .scanner-container {
+      background: white;
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    #video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 0.5rem;
+      background: #000;
+      object-fit: cover;
+    }
+    
+    .scanner-overlay {
+      position: relative;
+      display: block;
+      width: 100%;
+      max-width: 640px;
+      height: 480px;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 0.5rem;
+    }
+    
+    .scanner-frame {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 250px;
+      height: 250px;
+      border: 3px solid #0d6efd;
+      border-radius: 1rem;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.5);
+      z-index: 2;
+      pointer-events: none;
+    }
+    
+    .scanner-corners {
+      position: absolute;
+      top: -3px;
+      left: -3px;
+      right: -3px;
+      bottom: -3px;
+    }
+    
+    .corner {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border: 4px solid #0d6efd;
+    }
+    
+    .corner.top-left { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+    .corner.top-right { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+    .corner.bottom-left { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+    .corner.bottom-right { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+    
+    .scan-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #0d6efd, transparent);
+      animation: scan 2s linear infinite;
+    }
+    
+    @keyframes scan {
+      0% { top: 0; }
+      100% { top: 100%; }
+    }
+    
+    .patient-card {
+      background: white;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      margin-top: 1.5rem;
+    }
+    
+    .patient-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #f8f9fa;
+    }
+    
+    .recent-checkins {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    
+    .checkin-item {
+      border-left: 4px solid #198754;
+      background: #f8f9fa;
+      border-radius: 0.25rem;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      transition: all 0.2s;
+    }
+    
+    .checkin-item:hover {
+      background: #e9ecef;
+      transform: translateX(4px);
+    }
+    
+    .status-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    @media (max-width: 767.98px) {
+      .sidebar-nav {
+        position: relative;
+        width: 100%;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid #dee2e6;
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 1rem;
+      }
+
+      .scanner-overlay {
+        height: min(480px, 75vw);
+      }
+
+      .scanner-frame {
+        width: min(250px, 55vw);
+        height: min(250px, 55vw);
+      }
+
+      .main-content > .d-flex {
+        align-items: flex-start !important;
+        gap: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar Navigation -->
+  <nav class="sidebar-nav">
+    <div class="p-4">
+      <h5 class="mb-0">
+        <i class="bi bi-hospital text-primary"></i>
+        Lễ Tân Dashboard
+      </h5>
+    </div>
+    
+    <div class="nav flex-column nav-pills px-3">
+      <a class="nav-link active" href="qr-scanner.html">
+        <i class="bi bi-qr-code-scan"></i> QR Scanner
+      </a>
+      <a class="nav-link" href="queue-management.html">
+        <i class="bi bi-people"></i> Hàng Đợi
+        <span class="badge bg-danger ms-auto">12</span>
+      </a>
+      <a class="nav-link" href="analytics.html">
+        <i class="bi bi-graph-up"></i> Phân Tích
+      </a>
+      <a class="nav-link" href="calendar.html">
+        <i class="bi bi-calendar3"></i> Lịch Khám
+      </a>
+      <hr>
+      <a class="nav-link" href="../login.html">
+        <i class="bi bi-box-arrow-left"></i> Đăng Xuất
+      </a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2>
+          <i class="bi bi-qr-code-scan text-primary"></i>
+          QR Scanner Check-In
+        </h2>
+        <p class="text-muted mb-0">Quét mã QR của bệnh nhân để check-in</p>
+      </div>
+      <div>
+        <span class="badge bg-success me-2">
+          <span class="status-indicator bg-white"></span>
+          Scanner Active
+        </span>
+        <span class="text-muted small">
+          <i class="bi bi-clock"></i>
+          <span id="current-time"></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- Scanner Section -->
+      <div class="col-lg-7">
+        <div class="scanner-container">
+          <div class="text-center mb-3">
+            <h5>Quét Mã QR</h5>
+            <p class="text-muted small mb-0">
+              Đặt mã QR trong khung để quét tự động
+            </p>
+          </div>
+          
+          <div class="scanner-overlay text-center">
+            <video id="video" autoplay playsinline></video>
+            <div class="scanner-frame">
+              <div class="scanner-corners">
+                <div class="corner top-left"></div>
+                <div class="corner top-right"></div>
+                <div class="corner bottom-left"></div>
+                <div class="corner bottom-right"></div>
+              </div>
+              <div class="scan-line"></div>
+            </div>
+          </div>
+          
+          <div class="text-center mt-3">
+            <button class="btn btn-primary me-2" id="start-scan-btn">
+              <i class="bi bi-camera-video"></i> Bật Camera
+            </button>
+            <button class="btn btn-outline-secondary" id="switch-camera-btn" disabled>
+              <i class="bi bi-arrow-repeat"></i> Đổi Camera
+            </button>
+          </div>
+
+          <!-- Manual Input Fallback -->
+          <div class="mt-4">
+            <hr>
+            <h6 class="mb-3">
+              <i class="bi bi-keyboard"></i>
+              Nhập Mã Thủ Công
+            </h6>
+            <form id="manual-input-form" class="row g-2">
+              <div class="col-md-8">
+                <input type="text" class="form-control" 
+                       id="manual-code-input" 
+                       placeholder="Dán nội dung QR hoặc nhập JSON mã lịch hẹn"
+                       required>
+              </div>
+              <div class="col-md-4">
+                <button type="submit" class="btn btn-success w-100">
+                  <i class="bi bi-search"></i> Tra Cứu
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patient Info & Recent Check-ins -->
+      <div class="col-lg-5">
+        <!-- Alert Messages -->
+        <div id="alert-container"></div>
+
+        <!-- Patient Info Card (Hidden initially) -->
+        <div id="patient-info-card" class="patient-card d-none">
+          <h5 class="mb-3">
+            <i class="bi bi-person-check text-success"></i>
+            Thông Tin Bệnh Nhân
+          </h5>
+          
+          <div class="d-flex gap-3 mb-3">
+            <img src="https://i.pravatar.cc/100?img=68" 
+                 alt="Patient" 
+                 class="patient-avatar" 
+                 id="patient-avatar">
+            <div class="flex-grow-1">
+              <h5 id="patient-name">Nguyễn Văn A</h5>
+              <p class="text-muted mb-1" id="patient-age">35 tuổi • Nam</p>
+              <p class="mb-0">
+                <span class="badge badge-emergency" id="priority-badge">
+                  Cấp cứu
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <table class="table table-sm table-borderless mb-3">
+            <tbody>
+              <tr>
+                <td class="text-muted" width="40%">Mã bệnh nhân:</td>
+                <td><strong id="patient-id">P001</strong></td>
+              </tr>
+              <tr>
+                <td class="text-muted">Bác sĩ:</td>
+                <td id="doctor-name">BS. Nguyễn Văn A</td>
+              </tr>
+              <tr>
+                <td class="text-muted">Chuyên khoa:</td>
+                <td id="specialty">Tim mạch</td>
+              </tr>
+              <tr>
+                <td class="text-muted">Thời gian hẹn:</td>
+                <td id="appointment-time">09:00 - Hôm nay</td>
+              </tr>
+              <tr>
+                <td class="text-muted">Trạng thái:</td>
+                <td><span class="badge bg-warning" id="status">Đúng giờ</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <button class="btn btn-success w-100" id="confirm-checkin-btn">
+            <i class="bi bi-check-circle"></i>
+            Xác Nhận Check-In
+          </button>
+        </div>
+
+        <!-- Recent Check-ins -->
+        <div class="patient-card">
+          <h5 class="mb-3">
+            <i class="bi bi-clock-history"></i>
+            Check-In Gần Đây
+            <span class="badge bg-secondary ms-2" id="checkin-count">0</span>
+          </h5>
+          
+          <div class="recent-checkins" id="recent-checkins">
+            <p class="text-center text-muted py-4">
+              Chưa có check-in nào trong phiên này
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="/js/api-client.js"></script>
+  <script src="/js/staff-auth.js"></script>
+  
+  <script>
+    let video = null;
+    let canvasElement = null;
+    let canvas = null;
+    let scanning = false;
+    let stream = null;
+    let recentCheckIns = [];
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      clinicStaffAuth.requireRole('receptionist', () => {
+        video = document.getElementById('video');
+        canvasElement = document.createElement('canvas');
+        canvas = canvasElement.getContext('2d');
+
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        initScanner();
+        initManualInput();
+      });
+    });
+
+    function updateTime() {
+      const now = new Date();
+      document.getElementById('current-time').textContent = 
+        now.toLocaleTimeString('vi-VN');
+    }
+
+    function initScanner() {
+      document.getElementById('start-scan-btn').addEventListener('click', startScanning);
+      document.getElementById('switch-camera-btn').addEventListener('click', switchCamera);
+    }
+
+    async function startScanning() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' }
+        });
+        
+        video.srcObject = stream;
+        video.setAttribute('playsinline', true);
+        video.play();
+        
+        scanning = true;
+        document.getElementById('start-scan-btn').disabled = true;
+        document.getElementById('switch-camera-btn').disabled = false;
+        
+        requestAnimationFrame(tick);
+        
+        showAlert('success', 'Camera đã được kích hoạt. Vui lòng quét mã QR.');
+        
+      } catch (err) {
+        console.error('Camera error:', err);
+        showAlert('danger', 'Không thể truy cập camera. Vui lòng kiểm tra quyền truy cập.');
+      }
+    }
+
+    function tick() {
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvasElement.height = video.videoHeight;
+        canvasElement.width = video.videoWidth;
+        canvas.drawImage(video, 0, 0, canvasElement.width, canvasElement.height);
+        
+        const imageData = canvas.getImageData(0, 0, canvasElement.width, canvasElement.height);
+        const code = jsQR(imageData.data, imageData.width, imageData.height, {
+          inversionAttempts: 'dontInvert',
+        });
+        
+        if (code) {
+          handleQRCode(code.data);
+          scanning = false;
+          return;
+        }
+      }
+      
+      if (scanning) {
+        requestAnimationFrame(tick);
+      }
+    }
+
+    function handleQRCode(data) {
+      console.log('QR Code detected:', data);
+      
+      try {
+        const qrData = JSON.parse(data);
+        validateAndCheckIn(qrData).catch((error) => {
+          showAlert('danger', error.message);
+          scanning = true;
+          requestAnimationFrame(tick);
+        });
+      } catch (err) {
+        showAlert('danger', 'Mã QR không hợp lệ. Vui lòng thử lại.');
+        scanning = true;
+        requestAnimationFrame(tick);
+      }
+    }
+
+    async function validateAndCheckIn(qrData) {
+      if (!qrData || !qrData.appointment_id || !qrData.token) {
+        throw new Error('Mã QR thiếu thông tin xác thực lịch hẹn.');
+      }
+      const query = new URLSearchParams({ token: qrData.token });
+      const response = await clinicApi.get(
+        '/api/appointments/qr/' +
+        encodeURIComponent(qrData.appointment_id) + '/?' + query.toString()
+      );
+      const appointment = response.appointment;
+      const patientData = {
+        appointmentId: appointment.id,
+        token: qrData.token,
+        name: appointment.patient.name,
+        doctor: appointment.doctor.name,
+        specialty: appointment.doctor.specialty,
+        appointmentTime: new Date(appointment.scheduled_at),
+        status: appointment.status
+      };
+      displayPatientInfo(patientData);
+      showAlert('success', 'Mã hợp lệ. Vui lòng xác nhận check-in.');
+    }
+
+    function displayPatientInfo(data) {
+      document.getElementById('patient-avatar').src =
+        'https://i.pravatar.cc/100?img=68';
+      document.getElementById('patient-name').textContent = data.name;
+      document.getElementById('patient-age').textContent =
+        data.status === 'checked_in' ? 'Đã check-in' : 'Lịch hẹn đã xác thực';
+      document.getElementById('patient-id').textContent = data.appointmentId;
+      document.getElementById('doctor-name').textContent = data.doctor;
+      document.getElementById('specialty').textContent = data.specialty;
+      document.getElementById('appointment-time').textContent =
+        data.appointmentTime.toLocaleString('vi-VN');
+      
+      const priorityBadge = document.getElementById('priority-badge');
+      priorityBadge.textContent = 'Chờ xác nhận';
+      priorityBadge.className = 'badge bg-secondary';
+      const statusBadge = document.getElementById('status');
+      statusBadge.textContent = 'Chờ check-in';
+      statusBadge.className = 'badge bg-warning text-dark';
+      
+      document.getElementById('patient-info-card').classList.remove('d-none');
+      
+      document.getElementById('confirm-checkin-btn').onclick = () => confirmCheckIn(data);
+    }
+
+    async function confirmCheckIn(patientData) {
+      const button = document.getElementById('confirm-checkin-btn');
+      button.disabled = true;
+      try {
+        const result = await clinicApi.post('/api/check-in/', {
+          appointment_id: patientData.appointmentId,
+          token: patientData.token
+        });
+        const appointment = result.appointment;
+        const priorityLabels = {
+          emergency: 'Ưu tiên',
+          on_time: 'Đúng giờ',
+          late: 'Trễ giờ',
+          early: 'Đến sớm'
+        };
+        recentCheckIns.unshift({
+          name: patientData.name,
+          doctor: patientData.doctor,
+          priority: priorityLabels[appointment.priority] || appointment.priority,
+          checkinTime: new Date(result.check_in_at)
+        });
+        updateRecentCheckIns();
+        document.getElementById('patient-info-card').classList.add('d-none');
+        showAlert('success', patientData.name + ' đã check-in thành công.');
+        scanning = true;
+        requestAnimationFrame(tick);
+      } catch (error) {
+        showAlert('danger', error.message);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function updateRecentCheckIns() {
+      const container = document.getElementById('recent-checkins');
+      const count = document.getElementById('checkin-count');
+      
+      count.textContent = recentCheckIns.length;
+      
+      if (recentCheckIns.length === 0) {
+        container.innerHTML = '<p class="text-center text-muted py-4">Chưa có check-in nào</p>';
+        return;
+      }
+      
+      container.replaceChildren();
+      recentCheckIns.slice(0, 10).forEach((item) => {
+        const entry = document.createElement('div');
+        entry.className = 'checkin-item';
+        const heading = document.createElement('div');
+        heading.className = 'd-flex justify-content-between align-items-start mb-1';
+        const name = document.createElement('strong');
+        name.textContent = item.name;
+        const time = document.createElement('small');
+        time.className = 'text-muted';
+        time.textContent = item.checkinTime.toLocaleTimeString('vi-VN', {
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        heading.append(name, time);
+        const details = document.createElement('p');
+        details.className = 'small text-muted mb-0';
+        details.textContent = item.doctor + ' · ' + item.priority;
+        entry.append(heading, details);
+        container.appendChild(entry);
+      });
+    }
+
+    function switchCamera() {
+      // Implementation for camera switching
+      showAlert('info', 'Chức năng đổi camera đang được phát triển.');
+    }
+
+    function initManualInput() {
+      document.getElementById('manual-input-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const code = document.getElementById('manual-code-input').value.trim();
+        
+        if (!code) {
+          showAlert('warning', 'Vui lòng nhập mã đặt lịch.');
+          return;
+        }
+        
+        showAlert('info', 'Đang tra cứu...');
+        
+        try {
+          const qrData = JSON.parse(code);
+          await validateAndCheckIn(qrData);
+        } catch (error) {
+          showAlert('danger', error.message || 'Mã QR không hợp lệ.');
+        }
+        document.getElementById('manual-code-input').value = '';
+      });
+    }
+
+    function showAlert(type, message) {
+      const container = document.getElementById('alert-container');
+      const alert = document.createElement('div');
+      alert.className = `alert alert-${type} alert-dismissible fade show`;
+      const text = document.createElement('span');
+      text.textContent = message;
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'btn-close';
+      close.setAttribute('data-bs-dismiss', 'alert');
+      close.setAttribute('aria-label', 'Đóng');
+      alert.append(text, close);
+      
+      container.innerHTML = '';
+      container.appendChild(alert);
+      
+      setTimeout(() => {
+        alert.remove();
+      }, 5000);
+    }
+
+    // Clean up on page unload
+    window.addEventListener('beforeunload', () => {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+    });
+  </script>
+</body>
+</html>

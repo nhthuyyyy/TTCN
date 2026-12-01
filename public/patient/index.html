@@ -1,0 +1,142 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Homepage | Patient Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <link href="../css/medical-theme.css" rel="stylesheet">
+  <style>
+    .hero-section {
+      background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+      color: white;
+      padding: 4rem 0;
+      margin-bottom: 3rem;
+    }
+    .feature-card {
+      transition: transform 0.3s;
+      border: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .feature-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    .feature-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin: 0 auto 1rem;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+      <a class="navbar-brand" href="#">
+        <i class="bi bi-hospital"></i> Phòng Khám Medic
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="#">Trang chủ</a></li>
+          <li class="nav-item"><a class="nav-link" href="booking.html">Đặt lịch</a></li>
+          <li class="nav-item"><a class="nav-link" href="appointments.html">Lịch hẹn</a></li>
+          <li class="nav-item"><a class="nav-link" href="doctor-search.html">Tìm bác sĩ</a></li>
+          <li class="nav-item"><a class="nav-link" href="medical-records.html">Tra cứu kết quả</a></li>
+          <li class="nav-item"><a class="nav-link btn btn-light text-primary ms-2" href="../login.html">Đăng nhập nhân viên</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero-section">
+    <div class="container text-center">
+      <h1 class="display-4 mb-3">Đặt Lịch Khám Bệnh Dễ Dàng</h1>
+      <p class="lead mb-4">Hệ thống quản lý lịch hẹn thông minh - Tiết kiệm thời gian chờ đợi</p>
+      <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+        <a href="booking.html" class="btn btn-light btn-lg">
+          <i class="bi bi-calendar-plus"></i> Đặt Lịch Ngay
+        </a>
+        <a href="doctor-search.html" class="btn btn-outline-light btn-lg">
+          <i class="bi bi-search"></i> Tìm Bác Sĩ
+        </a>
+        <a href="../login.html" class="btn btn-outline-light btn-lg">
+          <i class="bi bi-box-arrow-in-right"></i> Đăng Nhập
+        </a>
+        <a href="medical-records.html" class="btn btn-outline-light btn-lg">
+          <i class="bi bi-file-earmark-medical"></i> Tra Cứu Kết Quả
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container mb-5">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card feature-card h-100 text-center p-4">
+          <div class="feature-icon bg-primary bg-opacity-10 text-primary">
+            <i class="bi bi-qr-code"></i>
+          </div>
+          <h5>Check-in QR Code</h5>
+          <p class="text-muted">Nhận mã QR sau khi đặt lịch, check-in nhanh chóng tại quầy</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card feature-card h-100 text-center p-4">
+          <div class="feature-icon bg-success bg-opacity-10 text-success">
+            <i class="bi bi-calendar-check"></i>
+          </div>
+          <h5>Đặt Lịch 24/7</h5>
+          <p class="text-muted">Đặt lịch mọi lúc mọi nơi, chọn bác sĩ và khung giờ phù hợp</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <a href="medical-records.html" class="card feature-card h-100 text-center p-4 text-decoration-none text-dark">
+          <div class="feature-icon bg-info bg-opacity-10 text-info">
+            <i class="bi bi-file-medical"></i>
+          </div>
+          <h5>Tra Cứu Kết Quả</h5>
+          <p class="text-muted">Xem bệnh án, đơn thuốc và lịch sử khám bệnh mọi lúc</p>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <nav class="mobile-bottom-nav d-md-none">
+    <div class="nav-item">
+      <a href="index.html" class="nav-link active">
+        <i class="bi bi-house-door"></i>
+        <span>Trang chủ</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="booking.html" class="nav-link">
+        <i class="bi bi-calendar-plus"></i>
+        <span>Đặt lịch</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="medical-records.html" class="nav-link">
+        <i class="bi bi-file-medical"></i>
+        <span>Kết quả</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="profile.html" class="nav-link">
+        <i class="bi bi-person-circle"></i>
+        <span>Tài khoản</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

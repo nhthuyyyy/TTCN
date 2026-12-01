@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <meta name="description" content="Đặt lịch khám bệnh trực tuyến - Hệ thống quản lý phòng khám">
+  <title>Đặt Lịch Khám Bệnh | Patient Portal</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <!-- FullCalendar CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+  <!-- Custom Medical Theme -->
+  <link href="../css/medical-theme.css" rel="stylesheet">
+  
+  <style>
+    /* Additional styles for booking wizard */
+    body {
+      padding-bottom: 70px; /* Space for mobile bottom nav */
+    }
+    
+    .wizard-container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+    
+    .specialty-btn {
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: 2px solid #dee2e6;
+      border-radius: 0.5rem;
+      transition: all 0.2s;
+    }
+    
+    .specialty-btn:hover,
+    .specialty-btn.active {
+      border-color: var(--bs-primary);
+      background-color: rgba(13, 110, 253, 0.1);
+      transform: translateY(-2px);
+    }
+    
+    .specialty-btn i {
+      font-size: 2rem;
+      color: var(--bs-primary);
+    }
+
+    .specialty-tooth-icon {
+      width: 2rem;
+      height: 2rem;
+      color: var(--bs-primary);
+    }
+    
+    .doctor-card {
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .doctor-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      transform: translateY(-2px);
+    }
+    
+    .doctor-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    
+    .rating-stars {
+      color: #ffc107;
+    }
+    
+    #calendar {
+      margin-top: 1rem;
+    }
+    
+    .wizard-step {
+      display: none;
+    }
+    
+    .wizard-step.active {
+      display: block;
+      animation: fadeIn 0.3s;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip Navigation Link (Accessibility) -->
+  <a href="#main-content" class="skip-nav">Bỏ qua điều hướng</a>
+
+  <!-- Header -->
+  <header class="bg-primary text-white py-3 shadow-sm">
+    <div class="container">
+      <div class="d-flex align-items-center justify-content-between">
+        <h1 class="h4 mb-0">
+          <i class="bi bi-hospital"></i> Đặt Lịch Khám
+        </h1>
+        <a class="btn btn-sm btn-light" href="index.html" aria-label="Về trang chủ bệnh nhân">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" class="wizard-container">
+    <!-- Progress Steps -->
+    <div class="progress-step my-4">
+      <div class="step active" id="progress-step-1">
+        <div class="step-number">1</div>
+        <small>Chuyên khoa</small>
+      </div>
+      <div class="step" id="progress-step-2">
+        <div class="step-number">2</div>
+        <small>Bác sĩ & Giờ</small>
+      </div>
+      <div class="step" id="progress-step-3">
+        <div class="step-number">3</div>
+        <small>Xác nhận</small>
+      </div>
+    </div>
+
+    <!-- Step 1: Chọn Chuyên Khoa -->
+    <div class="wizard-step active" id="step-1" data-step="1">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="bi bi-folder-plus"></i> Bước 1: Chọn Chuyên Khoa
+          </h5>
+        </div>
+        <div class="card-body">
+          <p class="text-muted">Vui lòng chọn chuyên khoa bạn muốn khám</p>
+          
+          <div class="row g-3" role="group" aria-label="Danh sách chuyên khoa">
+            <div class="col-6">
+              <button class="btn specialty-btn w-100" data-specialty="cardiology" aria-label="Tim mạch">
+                <i class="bi bi-heart-pulse"></i>
+                <span>Tim mạch</span>
+              </button>
+            </div>
+            <div class="col-6">
+              <button class="btn specialty-btn w-100" data-specialty="dentistry" aria-label="Nha khoa">
+                <svg class="specialty-tooth-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7.2 3.5c-2.1 0-3.5 1.5-3.5 4 0 3.4 2.2 5 2.8 8 .5 2.4 1 5 2.4 5 1.3 0 1.2-4.8 3.1-4.8s1.8 4.8 3.1 4.8c1.4 0 1.9-2.6 2.4-5 .6-3 2.8-4.6 2.8-8 0-2.5-1.4-4-3.5-4-2 0-2.8 1.2-4.8 1.2s-2.8-1.2-4.8-1.2z"/>
+                </svg>
+                <span>Nha khoa</span>
+              </button>
+            </div>
+            <div class="col-6">
+              <button class="btn specialty-btn w-100" data-specialty="orthopedics" aria-label="Chấn thương chỉnh hình">
+                <i class="bi bi-bandaid"></i>
+                <span>Chấn thương</span>
+              </button>
+            </div>
+            <div class="col-6">
+              <button class="btn specialty-btn w-100" data-specialty="pediatrics" aria-label="Nhi khoa">
+                <i class="bi bi-person-hearts" aria-hidden="true"></i>
+                <span>Nhi khoa</span>
+              </button>
+            </div>
+            <div class="col-6">
+              <button class="btn specialty-btn w-100" data-specialty="dermatology" aria-label="Da liễu">
+                <i class="bi bi-person"></i>
+                <span>Da liễu</span>
+              </button>
+            </div>
+            <div class="col-6">
+              <button class="btn specialty-btn w-100" data-specialty="general" aria-label="Khám tổng quát">
+                <i class="bi bi-clipboard2-pulse"></i>
+                <span>Tổng quát</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button class="btn btn-primary w-100" id="next-step-1" disabled>
+            Tiếp Theo <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Chọn Bác Sĩ & Khung Giờ -->
+    <div class="wizard-step" id="step-2" data-step="2">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="bi bi-person-badge"></i> Bước 2: Chọn Bác Sĩ & Giờ Khám
+          </h5>
+        </div>
+        <div class="card-body">
+          <!-- Search Filter -->
+          <div class="mb-3">
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input type="text" class="form-control" id="doctor-search" 
+                     placeholder="Tìm kiếm bác sĩ..." aria-label="Tìm kiếm bác sĩ">
+            </div>
+          </div>
+
+          <!-- Doctor List -->
+          <div id="doctor-list" role="list">
+            <!-- Doctor cards will be loaded here dynamically -->
+            <div class="card doctor-card mb-3" role="listitem" data-doctor-id="1">
+              <div class="card-body">
+                <div class="d-flex gap-3">
+                  <img src="https://i.pravatar.cc/80?img=12" alt="Bác sĩ Nguyễn Văn A" class="doctor-avatar">
+                  <div class="flex-grow-1">
+                    <h6 class="mb-1">BS. Nguyễn Văn A</h6>
+                    <p class="text-muted small mb-1">
+                      <i class="bi bi-heart-pulse"></i> Tim mạch
+                    </p>
+                    <div class="rating-stars mb-1">
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-half"></i>
+                      <span class="text-muted small">4.5 (128 đánh giá)</span>
+                    </div>
+                    <p class="text-success small mb-0">
+                      <i class="bi bi-check-circle"></i> Còn 15 slot tuần này
+                    </p>
+                  </div>
+                  <div class="align-self-center">
+                    <button class="btn btn-sm btn-outline-primary" aria-label="Xem lịch bác sĩ Nguyễn Văn A">
+                      <i class="bi bi-calendar3"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card doctor-card mb-3" role="listitem" data-doctor-id="2">
+              <div class="card-body">
+                <div class="d-flex gap-3">
+                  <img src="https://i.pravatar.cc/80?img=47" alt="Bác sĩ Trần Thị B" class="doctor-avatar">
+                  <div class="flex-grow-1">
+                    <h6 class="mb-1">BS. Trần Thị B</h6>
+                    <p class="text-muted small mb-1">
+                      <i class="bi bi-heart-pulse"></i> Tim mạch
+                    </p>
+                    <div class="rating-stars mb-1">
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <i class="bi bi-star-fill"></i>
+                      <span class="text-muted small">5.0 (89 đánh giá)</span>
+                    </div>
+                    <p class="text-success small mb-0">
+                      <i class="bi bi-check-circle"></i> Còn 8 slot tuần này
+                    </p>
+                  </div>
+                  <div class="align-self-center">
+                    <button class="btn btn-sm btn-outline-primary" aria-label="Xem lịch bác sĩ Trần Thị B">
+                      <i class="bi bi-calendar3"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Calendar (Hidden initially, shown when doctor selected) -->
+          <div id="calendar-section" class="d-none">
+            <hr>
+            <h6 class="mb-3">Chọn Khung Giờ Khám</h6>
+            <div id="calendar"></div>
+          </div>
+        </div>
+        <div class="card-footer d-flex gap-2">
+          <button class="btn btn-outline-secondary" id="back-step-2">
+            <i class="bi bi-arrow-left"></i> Quay Lại
+          </button>
+          <button class="btn btn-primary flex-grow-1" id="next-step-2" disabled>
+            Tiếp Theo <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Xác Nhận Thông Tin -->
+    <div class="wizard-step" id="step-3" data-step="3">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="bi bi-check2-circle"></i> Bước 3: Xác Nhận Thông Tin
+          </h5>
+        </div>
+        <div class="card-body">
+          <!-- Appointment Summary -->
+          <div class="alert alert-info" role="alert">
+            <h6 class="alert-heading"><i class="bi bi-info-circle"></i> Thông Tin Lịch Hẹn</h6>
+            <hr>
+            <p class="mb-1"><strong>Chuyên khoa:</strong> <span id="summary-specialty">Tim mạch</span></p>
+            <p class="mb-1"><strong>Bác sĩ:</strong> <span id="summary-doctor">BS. Nguyễn Văn A</span></p>
+            <p class="mb-1"><strong>Ngày giờ:</strong> <span id="summary-datetime">12/07/2024 - 09:00</span></p>
+            <p class="mb-0"><strong>Địa điểm:</strong> Phòng khám Đa khoa Medic</p>
+          </div>
+
+          <!-- Patient Information Form -->
+          <form id="patient-info-form" novalidate>
+            <div class="mb-3">
+              <label for="patient-name" class="form-label">
+                Họ và Tên <span class="text-danger">*</span>
+              </label>
+              <input type="text" class="form-control" id="patient-name" 
+                     required aria-required="true" placeholder="Nhập họ tên đầy đủ">
+              <div class="invalid-feedback">Vui lòng nhập họ tên</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="patient-phone" class="form-label">
+                Số Điện Thoại <span class="text-danger">*</span>
+              </label>
+              <input type="tel" class="form-control" id="patient-phone" 
+                     required aria-required="true" 
+                     pattern="[0-9]{10}" placeholder="0912345678">
+              <div class="invalid-feedback">Vui lòng nhập số điện thoại hợp lệ (10 số)</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="patient-email" class="form-label">Email (Tùy chọn)</label>
+              <input type="email" class="form-control" id="patient-email" 
+                     placeholder="example@email.com">
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="patient-dob" class="form-label">Ngày sinh (Tùy chọn)</label>
+                <input type="date" class="form-control" id="patient-dob">
+              </div>
+              <div class="col-md-6 mb-3 d-flex align-items-end">
+                <div class="form-check mb-2">
+                  <input class="form-check-input" type="checkbox" id="patient-pregnant">
+                  <label class="form-check-label" for="patient-pregnant">
+                    Phụ nữ mang thai (ưu tiên khi khám)
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="appointment-reason" class="form-label">
+                Lý Do Khám <span class="text-danger">*</span>
+              </label>
+              <textarea class="form-control" id="appointment-reason" rows="3" 
+                        required aria-required="true" 
+                        placeholder="Mô tả triệu chứng hoặc lý do khám"></textarea>
+              <div class="invalid-feedback">Vui lòng nhập lý do khám</div>
+            </div>
+          </form>
+        </div>
+        <div class="card-footer d-flex gap-2">
+          <button class="btn btn-outline-secondary" id="back-step-3">
+            <i class="bi bi-arrow-left"></i> Quay Lại
+          </button>
+          <button class="btn btn-success flex-grow-1" id="confirm-booking">
+            <i class="bi bi-check-circle"></i> Xác Nhận Đặt Lịch
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav d-md-none" aria-label="Main navigation">
+    <div class="nav-item">
+      <a href="index.html" class="nav-link active" aria-current="page">
+        <i class="bi bi-house-door"></i>
+        <span>Trang chủ</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="appointments.html" class="nav-link">
+        <i class="bi bi-calendar-check"></i>
+        <span>Lịch hẹn</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="medical-records.html" class="nav-link">
+        <i class="bi bi-file-medical"></i>
+        <span>Bệnh án</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="profile.html" class="nav-link">
+        <i class="bi bi-person-circle"></i>
+        <span>Tài khoản</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Loading Overlay (Hidden by default) -->
+  <div class="loading-overlay d-none" id="loading-overlay" aria-live="polite" aria-busy="true">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Đang xử lý...</span>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- FullCalendar JS -->
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+  <script src="/js/api-client.js"></script>
+  <script src="/js/patient-appointment-access.js"></script>
+  
+  <!-- Booking Wizard JavaScript -->
+  <script src="../js/booking-wizard.js"></script>
+</body>
+</html>

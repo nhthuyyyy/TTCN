@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập nhân viên | Phòng Khám Medic</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <link href="css/medical-theme.css" rel="stylesheet">
+
+  <style>
+    body {
+      min-height: 100vh;
+      background: #eef4ff;
+    }
+
+    .login-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(320px, 44%) 1fr;
+    }
+
+    .login-brand {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 3rem;
+      color: #fff;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.18), transparent 20%),
+        linear-gradient(145deg, #0d6efd 0%, #0a58ca 72%, #084298 100%);
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .brand-mark i {
+      width: 48px;
+      height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 0.75rem;
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 1.5rem;
+    }
+
+    .brand-content {
+      max-width: 440px;
+    }
+
+    .brand-content h1 {
+      max-width: 390px;
+      margin-bottom: 1.25rem;
+      font-size: clamp(2.25rem, 4vw, 3.75rem);
+      line-height: 1.08;
+      font-weight: 700;
+    }
+
+    .brand-content p {
+      max-width: 390px;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 1.05rem;
+    }
+
+    .brand-footer {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 0.875rem;
+    }
+
+    .login-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem;
+      background: #f8fafc;
+    }
+
+    .login-card {
+      width: min(100%, 460px);
+    }
+
+    .login-card h2 {
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    .role-selector {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .role-option {
+      position: relative;
+    }
+
+    .role-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .role-option label {
+      width: 100%;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border: 1px solid #dbe3ef;
+      border-radius: 0.75rem;
+      background: #fff;
+      color: #495057;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, color 0.2s;
+    }
+
+    .role-option label i {
+      font-size: 1.5rem;
+    }
+
+    .role-option input:checked + label {
+      border-color: #0d6efd;
+      background: rgba(13, 110, 253, 0.07);
+      color: #0d6efd;
+      box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.08);
+    }
+
+    .role-option input:focus-visible + label {
+      outline: 3px solid rgba(13, 110, 253, 0.25);
+      outline-offset: 2px;
+    }
+
+    .form-control {
+      min-height: 48px;
+      border-color: #dbe3ef;
+    }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .password-wrap .form-control {
+      padding-right: 3rem;
+    }
+
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 0.75rem;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: transparent;
+      color: #6c757d;
+    }
+
+    .login-submit {
+      min-height: 50px;
+      font-weight: 600;
+    }
+
+    .back-link {
+      color: #6c757d;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      color: #0d6efd;
+    }
+
+    @media (max-width: 767.98px) {
+      .login-page {
+        grid-template-columns: 1fr;
+      }
+
+      .login-brand {
+        min-height: 210px;
+        padding: 1.5rem;
+      }
+
+      .brand-content h1 {
+        margin: 1.25rem 0 0.5rem;
+        font-size: 2rem;
+      }
+
+      .brand-content p,
+      .brand-footer {
+        display: none;
+      }
+
+      .login-area {
+        align-items: flex-start;
+        padding: 2rem 1rem 3rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .role-option label {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="login-page">
+    <section class="login-brand" aria-label="Phòng Khám Medic">
+      <div class="brand-mark">
+        <i class="bi bi-hospital"></i>
+        <span>Phòng Khám Medic</span>
+      </div>
+
+      <div class="brand-content">
+        <h1>Quản lý chăm sóc sức khỏe</h1>
+        <p>Đăng nhập vào không gian làm việc dành riêng cho bác sĩ và lễ tân.</p>
+      </div>
+
+      <div class="brand-footer">
+        <i class="bi bi-shield-check"></i>
+        Hệ thống nội bộ • Kết nối an toàn
+      </div>
+    </section>
+
+    <section class="login-area">
+      <div class="login-card">
+        <a class="back-link d-inline-flex align-items-center gap-2 mb-4" href="patient/index.html">
+          <i class="bi bi-arrow-left"></i>
+          Về trang bệnh nhân
+        </a>
+
+        <h2 class="mb-2">Đăng nhập</h2>
+        <p class="text-muted mb-4">Chọn vai trò và nhập thông tin tài khoản.</p>
+
+        <form id="staff-login-form" novalidate>
+          <fieldset class="role-selector" aria-label="Vai trò đăng nhập">
+            <div class="role-option">
+              <input type="radio" name="role" id="role-doctor" value="doctor" checked>
+              <label for="role-doctor">
+                <i class="bi bi-person-workspace"></i>
+                <strong>Bác sĩ</strong>
+              </label>
+            </div>
+            <div class="role-option">
+              <input type="radio" name="role" id="role-receptionist" value="receptionist">
+              <label for="role-receptionist">
+                <i class="bi bi-person-video3"></i>
+                <strong>Lễ tân</strong>
+              </label>
+            </div>
+          </fieldset>
+
+          <div id="login-alert" class="alert alert-danger d-none" role="alert"></div>
+
+          <div class="mb-3">
+            <label for="username" class="form-label">Tên đăng nhập</label>
+            <input type="text" class="form-control" id="username" autocomplete="username" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="password" class="form-label">Mật khẩu</label>
+            <div class="password-wrap">
+              <input type="password" class="form-control" id="password" autocomplete="current-password"
+                     placeholder="Nhập mật khẩu" required>
+              <button type="button" class="password-toggle" id="password-toggle"
+                      aria-label="Hiện mật khẩu" aria-controls="password">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="remember-me">
+              <label class="form-check-label" for="remember-me">Ghi nhớ đăng nhập</label>
+            </div>
+            <a href="#" id="forgot-password" class="text-decoration-none">Quên mật khẩu?</a>
+          </div>
+
+          <button type="submit" class="btn btn-primary login-submit w-100">
+            <i class="bi bi-box-arrow-in-right me-2"></i>
+            Đăng nhập
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api-client.js"></script>
+  <script>
+    const form = document.getElementById('staff-login-form');
+    const alertBox = document.getElementById('login-alert');
+    const passwordInput = document.getElementById('password');
+    const passwordToggle = document.getElementById('password-toggle');
+
+    passwordToggle.addEventListener('click', () => {
+      const showing = passwordInput.type === 'text';
+      passwordInput.type = showing ? 'password' : 'text';
+      passwordToggle.setAttribute('aria-label', showing ? 'Hiện mật khẩu' : 'Ẩn mật khẩu');
+      passwordToggle.innerHTML = showing ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+      passwordInput.focus();
+    });
+
+    document.getElementById('forgot-password').addEventListener('click', (event) => {
+      event.preventDefault();
+      alertBox.className = 'alert alert-info';
+      alertBox.textContent = 'Vui lòng liên hệ quản trị viên để đặt lại mật khẩu.';
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const username = document.getElementById('username');
+      if (!username.value.trim() || !passwordInput.value.trim()) {
+        alertBox.className = 'alert alert-danger';
+        alertBox.textContent = 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.';
+        (!username.value.trim() ? username : passwordInput).focus();
+        return;
+      }
+
+      const role = form.querySelector('input[name="role"]:checked').value;
+      const submitButton = form.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      try {
+        const response = await clinicApi.post('/api/auth/login/', {
+          username: username.value.trim(),
+          password: passwordInput.value,
+          role
+        });
+        window.location.href = response.redirect;
+      } catch (error) {
+        alertBox.className = 'alert alert-danger';
+        alertBox.textContent = error.message;
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

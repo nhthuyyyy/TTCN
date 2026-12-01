@@ -1,0 +1,412 @@
+﻿/* =====================================================
+   Custom Bootstrap 5 Theme - Medical Healthcare System
+   Hệ Thống Quản Lý Đặt Lịch Khám Bệnh
+   
+   Color Palette (WCAG AA Compliant):
+   - Primary Blue: #0d6efd (Actions, Headers, Navigation)
+   - Success Green: #198754 (Available slots, Success states)
+   - Warning Amber: #ffc107 (Warnings, Late appointments)
+   - Danger Red: #dc3545 (Errors, Emergency, Unavailable)
+   ===================================================== */
+
+:root {
+  /* Bootstrap 5 Color Variables Override */
+  --bs-primary: #0d6efd;
+  --bs-primary-rgb: 13, 110, 253;
+  --bs-success: #198754;
+  --bs-success-rgb: 25, 135, 84;
+  --bs-warning: #ffc107;
+  --bs-warning-rgb: 255, 193, 7;
+  --bs-danger: #dc3545;
+  --bs-danger-rgb: 220, 53, 69;
+  --bs-secondary: #6c757d;
+  --bs-light: #f8f9fa;
+  --bs-dark: #212529;
+  
+  /* Typography */
+  --bs-body-font-size: 1rem; /* 16px */
+  --bs-body-line-height: 1.5;
+  --bs-body-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  
+  /* Spacing Scale */
+  --spacing-xs: 0.25rem;  /* 4px */
+  --spacing-sm: 0.5rem;   /* 8px */
+  --spacing-md: 1rem;     /* 16px */
+  --spacing-lg: 1.5rem;   /* 24px */
+  --spacing-xl: 3rem;     /* 48px */
+  
+  /* Touch Target Minimum Size (Mobile) */
+  --touch-target-min: 44px;
+  
+  /* Border Radius */
+  --bs-border-radius: 0.375rem;
+  --bs-border-radius-lg: 0.5rem;
+}
+
+/* Base Typography */
+body {
+  font-family: var(--bs-body-font-family);
+  font-size: var(--bs-body-font-size);
+  line-height: var(--bs-body-line-height);
+  color: var(--bs-dark);
+}
+
+h1 {
+  font-size: 2.5rem; /* 40px */
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+h2 {
+  font-size: 2rem; /* 32px */
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+h3 {
+  font-size: 1.75rem; /* 28px */
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+h4 {
+  font-size: 1.5rem; /* 24px */
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+h5 {
+  font-size: 1.25rem; /* 20px */
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+small, .small {
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.5;
+}
+
+/* Badge Typography */
+.badge {
+  font-size: 0.75rem; /* 12px */
+  line-height: 1;
+  font-weight: 600;
+}
+
+/* Mobile-First Touch Targets */
+@media (max-width: 767px) {
+  .btn,
+  .nav-link,
+  .list-group-item-action {
+    min-height: var(--touch-target-min);
+    min-width: var(--touch-target-min);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+  
+  /* Bottom Navigation for Mobile */
+  .mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top: 1px solid #dee2e6;
+    z-index: 1030;
+    display: flex;
+    justify-content: space-around;
+    padding: var(--spacing-sm) 0;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+  }
+  
+  .mobile-bottom-nav .nav-item {
+    flex: 1;
+    text-align: center;
+  }
+  
+  .mobile-bottom-nav .nav-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--spacing-sm);
+    color: var(--bs-secondary);
+    text-decoration: none;
+    font-size: 0.75rem;
+    min-height: var(--touch-target-min);
+  }
+  
+  .mobile-bottom-nav .nav-link.active {
+    color: var(--bs-primary);
+  }
+  
+  .mobile-bottom-nav .nav-link i {
+    font-size: 1.5rem;
+    margin-bottom: 0.25rem;
+  }
+}
+
+/* Desktop Sidebar Navigation */
+@media (min-width: 768px) {
+  .sidebar-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 250px;
+    background: white;
+    border-right: 1px solid #dee2e6;
+    overflow-y: auto;
+    padding: var(--spacing-lg);
+    z-index: 1030;
+  }
+  
+  .main-content {
+    margin-left: 250px;
+    padding: var(--spacing-lg);
+  }
+}
+
+/* Progress Bar (Wizard) */
+.progress-step {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-lg);
+}
+
+.progress-step .step {
+  flex: 1;
+  text-align: center;
+  position: relative;
+}
+
+.progress-step .step::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: -50%;
+  width: 100%;
+  height: 2px;
+  background: #dee2e6;
+  z-index: -1;
+}
+
+.progress-step .step:first-child::before {
+  display: none;
+}
+
+.progress-step .step.active .step-number {
+  background: var(--bs-primary);
+  color: white;
+}
+
+.progress-step .step.completed .step-number {
+  background: var(--bs-success);
+  color: white;
+}
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #dee2e6;
+  color: var(--bs-secondary);
+  font-weight: 600;
+  margin-bottom: var(--spacing-sm);
+}
+
+/* Card Hover Effect */
+.card-hover {
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* Slot Status Colors for Calendar */
+.fc-event-available {
+  background-color: var(--bs-success) !important;
+  border-color: var(--bs-success) !important;
+}
+
+.fc-event-booked {
+  background-color: var(--bs-danger) !important;
+  border-color: var(--bs-danger) !important;
+}
+
+.fc-event-partial {
+  background-color: var(--bs-warning) !important;
+  border-color: var(--bs-warning) !important;
+}
+
+/* Priority Badge Colors */
+.badge-priority {
+  background-color: var(--bs-danger);
+  color: white;
+}
+
+/* alias used in doctor workspace queue sidebar */
+.badge-emergency {
+  background-color: var(--bs-danger);
+  color: white;
+}
+
+.badge-on-time {
+  background-color: var(--bs-success);
+  color: white;
+}
+
+.badge-late {
+  background-color: var(--bs-warning);
+  color: var(--bs-dark);
+}
+
+/* QR Code Container */
+.qr-code-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: var(--spacing-lg);
+}
+
+.qr-code-container canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Loading Spinner Overlay */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.loading-overlay .spinner-border {
+  width: 3rem;
+  height: 3rem;
+}
+
+/* Focus Indicators (Accessibility) */
+a:focus,
+button:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+
+/* Skip Navigation Link (Accessibility) */
+.skip-nav {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--bs-primary);
+  color: white;
+  padding: var(--spacing-sm) var(--spacing-md);
+  text-decoration: none;
+  z-index: 10000;
+}
+
+.skip-nav:focus {
+  top: 0;
+}
+
+/* Responsive Tables */
+@media (max-width: 767px) {
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Utility Classes */
+.text-muted-light {
+  color: #adb5bd;
+}
+
+.bg-light-blue {
+  background-color: rgba(13, 110, 253, 0.1);
+}
+
+.border-primary-light {
+  border-color: rgba(13, 110, 253, 0.3) !important;
+}
+
+/* =====================================================
+   Receptionist & Doctor Dashboard - Sidebar Styles
+   (overrides for pages that define their own sidebar)
+   ===================================================== */
+
+/* Ensure sidebar nav-links are flex row on desktop */
+@media (min-width: 768px) {
+  .sidebar-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 1rem;
+    border-radius: 0.5rem;
+    color: #495057;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+    min-height: auto; /* override mobile 44px rule */
+    min-width:  auto;
+  }
+
+  .sidebar-nav .nav-link:hover {
+    background: rgba(13, 110, 253, 0.08);
+    color: var(--bs-primary);
+  }
+
+  .sidebar-nav .nav-link.active {
+    background: rgba(13, 110, 253, 0.12);
+    color: var(--bs-primary);
+    font-weight: 600;
+  }
+
+  .sidebar-nav .nav-link i {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .sidebar-nav hr {
+    margin: 1rem 0;
+    border-color: #dee2e6;
+  }
+}
+
+/* Queue sidebar badge alignment */
+.sidebar-nav .nav-link .badge {
+  margin-left: auto;
+}
+
+/* Doctor Workspace — right queue sidebar badge override */
+.queue-sidebar .badge-priority  { background-color: #dc3545; color: #fff; }
+.queue-sidebar .badge-on-time   { background-color: #198754; color: #fff; }
+.queue-sidebar .badge-late      { background-color: #ffc107; color: #212529; }
+.queue-sidebar .badge-emergency { background-color: #dc3545; color: #fff; }
+
+/* Analytics metric card icon */
+.metric-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+}

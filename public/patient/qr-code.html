@@ -1,0 +1,247 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mã QR Check-in | Patient Portal</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <link href="../css/medical-theme.css" rel="stylesheet">
+  
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding-bottom: 70px;
+    }
+    
+    .qr-container {
+      max-width: 500px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    
+    .success-icon {
+      font-size: 4rem;
+      color: #198754;
+      animation: scaleIn 0.5s ease-out;
+    }
+    
+    @keyframes scaleIn {
+      from {
+        transform: scale(0);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+    
+    #qr-canvas {
+      max-width: 100%;
+      height: auto;
+      border: 4px solid white;
+      border-radius: 1rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="qr-container">
+    <!-- Success Card -->
+    <div class="card shadow-lg border-0">
+      <div class="card-header bg-success text-white text-center py-4">
+        <div class="success-icon">
+          <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <h4 class="mb-0 mt-2">Đặt Lịch Thành Công!</h4>
+      </div>
+      
+      <div class="card-body text-center">
+        <div class="alert alert-success" role="alert">
+          <i class="bi bi-info-circle"></i> Lịch hẹn của bạn đã được xác nhận
+        </div>
+        
+        <!-- Appointment Details -->
+        <table class="table table-borderless mb-4">
+          <tbody>
+            <tr>
+              <td class="text-end text-muted"><strong>Bác sĩ:</strong></td>
+              <td class="text-start" id="qr-doctor">BS. Nguyễn Văn A</td>
+            </tr>
+            <tr>
+              <td class="text-end text-muted"><strong>Chuyên khoa:</strong></td>
+              <td class="text-start" id="qr-specialty">Tim mạch</td>
+            </tr>
+            <tr>
+              <td class="text-end text-muted"><strong>Ngày giờ:</strong></td>
+              <td class="text-start" id="qr-datetime">12/07/2024 - 09:00</td>
+            </tr>
+            <tr>
+              <td class="text-end text-muted"><strong>Địa điểm:</strong></td>
+              <td class="text-start">Phòng khám Đa khoa Medic</td>
+            </tr>
+          </tbody>
+        </table>
+        
+        <!-- QR Code -->
+        <div class="qr-code-container mb-3">
+          <div id="qr-canvas" aria-label="Mã QR lịch hẹn"></div>
+        </div>
+        
+        <p class="text-muted small mb-4">
+          <i class="bi bi-exclamation-triangle"></i>
+          Vui lòng xuất trình mã QR này tại quầy lễ tân khi đến khám
+        </p>
+        
+        <!-- Action Buttons -->
+        <div class="d-grid gap-2">
+          <button class="btn btn-primary" id="save-qr-btn">
+            <i class="bi bi-download"></i> Lưu Ảnh QR
+          </button>
+          <button class="btn btn-outline-secondary" id="add-calendar-btn">
+            <i class="bi bi-calendar-plus"></i> Thêm vào Lịch
+          </button>
+          <a href="index.html" class="btn btn-outline-primary">
+            <i class="bi bi-house-door"></i> Về Trang Chủ
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="mobile-bottom-nav d-md-none">
+    <div class="nav-item">
+      <a href="index.html" class="nav-link">
+        <i class="bi bi-house-door"></i>
+        <span>Trang chủ</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="appointments.html" class="nav-link active">
+        <i class="bi bi-calendar-check"></i>
+        <span>Lịch hẹn</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="medical-records.html" class="nav-link">
+        <i class="bi bi-file-medical"></i>
+        <span>Bệnh án</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="profile.html" class="nav-link">
+        <i class="bi bi-person-circle"></i>
+        <span>Tài khoản</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- QRCode.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="/js/api-client.js"></script>
+  <script src="/js/patient-appointment-access.js"></script>
+  <script>
+    const appointmentId = new URLSearchParams(window.location.search)
+      .get('appointment_id');
+    const verifiedSession = new URLSearchParams(window.location.search)
+      .get('verified') === '1';
+    let appointmentData = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = sessionStorage.getItem('appointmentQrToken');
+      if (!appointmentId || (!verifiedSession && !token)) {
+        alert('Không tìm thấy mã xác nhận lịch hẹn. Vui lòng đặt lịch lại.');
+        return;
+      }
+
+      try {
+        let response;
+        if (verifiedSession) {
+          response = await clinicApi.get(
+            '/api/patient/appointments/' +
+            encodeURIComponent(appointmentId) + '/qr/'
+          );
+        } else {
+          const query = new URLSearchParams({ token });
+          response = await clinicApi.get(
+            '/api/appointments/qr/' + encodeURIComponent(appointmentId) +
+            '/?' + query.toString()
+          );
+        }
+        appointmentData = response.appointment;
+        document.getElementById('qr-doctor').textContent =
+          appointmentData.doctor.name;
+        document.getElementById('qr-specialty').textContent =
+          appointmentData.doctor.specialty;
+        document.getElementById('qr-datetime').textContent =
+          new Date(appointmentData.scheduled_at).toLocaleString('vi-VN');
+        new QRCode(document.getElementById('qr-canvas'), {
+          text: response.qr_payload,
+          width: 300,
+          height: 300,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+
+    document.getElementById('save-qr-btn').addEventListener('click', () => {
+      const canvas = document.querySelector('#qr-canvas canvas');
+      const image = document.querySelector('#qr-canvas img');
+      const imageUrl = canvas ? canvas.toDataURL('image/png') : image?.src;
+      if (!imageUrl) {
+        alert('Mã QR chưa sẵn sàng để tải xuống.');
+        return;
+      }
+      const link = document.createElement('a');
+      link.download = 'appointment-' + appointmentId + '.png';
+      link.href = imageUrl;
+      link.click();
+    });
+
+    document.getElementById('add-calendar-btn').addEventListener('click', () => {
+      if (!appointmentData) return;
+      const startsAt = new Date(appointmentData.scheduled_at)
+        .toISOString()
+        .replace(/[-:]/g, '')
+        .replace(/\.\d{3}Z$/, 'Z');
+      const endsAt = new Date(
+        new Date(appointmentData.scheduled_at).getTime() + 30 * 60000
+      ).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+      const escapeICal = (value) => String(value)
+        .replace(/\\/g, '\\\\')
+        .replace(/,/g, '\\,')
+        .replace(/;/g, '\\;')
+        .replace(/\n/g, '\\n');
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'BEGIN:VEVENT',
+        'DTSTART:' + startsAt,
+        'DTEND:' + endsAt,
+        'SUMMARY:' + escapeICal('Khám bệnh - ' + appointmentData.doctor.name),
+        'DESCRIPTION:' + escapeICal(appointmentData.reason),
+        'LOCATION:Phòng khám Đa khoa Medic',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const url = URL.createObjectURL(
+        new Blob([icsContent], { type: 'text/calendar' })
+      );
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'appointment-' + appointmentId + '.ics';
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
